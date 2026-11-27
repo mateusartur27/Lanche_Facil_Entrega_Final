@@ -1,0 +1,84 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lanche_facil/staff/staff_api.dart';
+
+import '../support/fake_staff_server.dart';
+
+void main() {
+  late FakeStaffServer server;
+  late StaffApi api;
+
+  setUp(() {
+    server = FakeStaffServer();
+    api = StaffApi(adapter: server);
+  });
+
+  Future<String> login([String email = testEmail]) async =>
+      (await api.signIn(email, testPassword, signup: false)).token;
+
+  Matcher apiError(int status) =>
+      throwsA(isA<StaffApiError>().having((e) => e.status, 'status', status));
+
+  Future<Attachment> send(
+    String token, [
+    void Function(int, int)? onProgress,
+  ]) => api.upload(
+    token,
+    'salgado',
+    AttachmentKind.photo,
+    'foto.png',
+    Uint8List.fromList([1, 2, 3, 4]),
+    onProgress ?? (_, _) {},
+  );
+
+  test('login envia as credenciais e recebe o token', () async {
+    final result = await api.signIn(testEmail, testPassword, signup: false);
+    expect(result.token, isNotEmpty);
+    expect(result.profile.canUpload, isTrue);
+    expect(server.requests.single.path, '/auth/login');
+    expect(server.requests.single.method, 'POST');
+  });
+
+  test('senha incorreta vira erro HTTP 401', () {
+    expect(api.signIn(testEmail, 'senha-errada', signup: false), apiError(401));
+  });
+
+  test('rotas protegidas levam Authorization: Bearer', () async {
+    final token = await login();
+    await api.catalog(token);
+    expect(server.requests.last.authorization, 'Bearer $token');
+  });
+
+  test(
+    'upload usa POST multipart/form-data, Bearer e informa o progresso',
+    () async {
+      final token = await login();
+      final progress = <double>[];
+      final saved = await send(
+        token,
+        (sent, total) => progress.add(uploadFraction(sent, total)),
+      );
+
+      final request = server.uploads.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/produtos/salgado/anexos/foto');
+      expect(request.authorization, 'Bearer $token');
+      expect(request.contentType, startsWith('multipart/form-data'));
+      expect(request.bodyText, contains('name="arquivo"'));
+      expect(request.bodyText, contains('filename="foto.png"'));
+      expect(progress.last, 1);
+      expect(saved.name, 'foto.png');
+    },
+  );
+
+  test('perfil de consulta recebe HTTP 403 no upload', () async {
+    expect(send(await login(viewerEmail)), apiError(403));
+  });
+
+  test('logout revoga o token: o uso seguinte recebe 401', () async {
+    final token = await login();
+    await api.logout(token);
+    expect(api.catalog(token), apiError(401));
+  });
+}

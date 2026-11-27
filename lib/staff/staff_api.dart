@@ -1,0 +1,212 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+
+import '../models/product.dart';
+import 'staff_rules.dart';
+
+export 'staff_rules.dart';
+
+/// Metadados de um anexo já gravado no servidor.
+class Attachment {
+  /// Lê o nome e o tamanho devolvidos pela API.
+  Attachment.fromJson(Map<String, dynamic> json)
+    : name = json['nome'] as String,
+      size = json['tamanho'] as int;
+
+  /// Nome original do arquivo.
+  final String name;
+
+  /// Tamanho em bytes.
+  final int size;
+}
+
+/// Item do catálogo: o produto e os anexos da conta autenticada.
+class CatalogEntry {
+  /// Lê um item de `GET /produtos`.
+  CatalogEntry.fromJson(Map<String, dynamic> json)
+    : product = Product.fromJson(json),
+      attachments = {
+        for (final field in (json['anexos'] as Map<String, dynamic>).entries)
+          AttachmentKind.values.firstWhere((kind) => kind.path == field.key):
+              Attachment.fromJson(field.value as Map<String, dynamic>),
+      };
+
+  final Product product;
+  final Map<AttachmentKind, Attachment> attachments;
+}
+
+/// Dados da conta autenticada.
+class StaffProfile {
+  /// Lê o perfil devolvido pelo cadastro, login ou `/auth/perfil`.
+  StaffProfile.fromJson(Map<String, dynamic> json)
+    : email = json['email'] as String,
+      canUpload = json['perfil'] == 'funcionario';
+
+  final String email;
+
+  /// `true` para o perfil `funcionario`; `consulta` só visualiza.
+  final bool canUpload;
+}
+
+/// Falha de uma chamada à API, com o código HTTP quando houve resposta.
+class StaffApiError implements Exception {
+  const StaffApiError(this.status, this.message);
+
+  final int? status;
+  final String message;
+
+  @override
+  String toString() => status == null ? message : 'HTTP $status · $message';
+}
+
+/// Centraliza os pedidos à API para as telas receberem dados e erros já
+/// interpretados.
+class StaffApi {
+  /// Cria o cliente HTTP.
+  ///
+  /// O endereço vem de `--dart-define=STAFF_API_URL=...`. [adapter] permite que
+  /// os testes respondam às requisições sem acessar a rede.
+  StaffApi({HttpClientAdapter? adapter})
+    : _dio = Dio(
+        BaseOptions(
+          baseUrl: const String.fromEnvironment(
+            'STAFF_API_URL',
+            defaultValue:
+                'https://lanche-facil-etapa3.mateus2002ns.workers.dev',
+          ),
+          connectTimeout: const Duration(seconds: 12),
+          receiveTimeout: const Duration(seconds: 25),
+          sendTimeout: const Duration(seconds: 25),
+        ),
+      ) {
+    if (adapter != null) _dio.httpClientAdapter = adapter;
+  }
+
+  final Dio _dio;
+
+  // O mesmo formulário escolhe a rota de cadastro ou login. As duas emitem um token.
+  Future<({String token, StaffProfile profile})> signIn(
+    String email,
+    String password, {
+    required bool signup,
+  }) async {
+    final data = await _call(
+      () => _dio.post<Map<String, dynamic>>(
+        signup ? '/auth/cadastro' : '/auth/login',
+        data: {'email': email, 'senha': password},
+      ),
+    );
+    return (
+      token: data['token'] as String,
+      profile: StaffProfile.fromJson(data),
+    );
+  }
+
+  /// Valida um token guardado com `GET /auth/perfil`.
+  Future<StaffProfile> profile(String token) async {
+    final data = await _call(
+      () => _dio.get<Map<String, dynamic>>(
+        '/auth/perfil',
+        options: _bearer(token),
+      ),
+    );
+    return StaffProfile.fromJson(data);
+  }
+
+  /// Revoga o token no servidor.
+  Future<void> logout(String token) async {
+    await _call(
+      () => _dio.post<Map<String, dynamic>>(
+        '/auth/logout',
+        options: _bearer(token),
+      ),
+    );
+  }
+
+  /// Lista os produtos da conta autenticada.
+  Future<List<CatalogEntry>> catalog(String token) async {
+    final data = await _call(
+      () => _dio.get<List<dynamic>>('/produtos', options: _bearer(token)),
+    );
+    return data
+        .map((item) => CatalogEntry.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  // Envia os bytes no campo multipart 'arquivo'. O Dio informa quantos bytes foram transmitidos.
+  Future<Attachment> upload(
+    String token,
+    String productId,
+    AttachmentKind kind,
+    String filename,
+    Uint8List bytes,
+    ProgressCallback onProgress,
+  ) async {
+    final data = await _call(
+      () => _dio.post<Map<String, dynamic>>(
+        _attachmentPath(productId, kind),
+        options: _bearer(token),
+        // O Dio monta o multipart e define o separador entre as partes da requisição.
+        data: FormData.fromMap({
+          'arquivo': MultipartFile.fromBytes(bytes, filename: filename),
+        }),
+        onSendProgress: onProgress,
+      ),
+    );
+    return Attachment.fromJson(data);
+  }
+
+  /// Baixa os bytes de um anexo da conta autenticada.
+  Future<Uint8List> download(
+    String token,
+    String productId,
+    AttachmentKind kind,
+  ) async {
+    final bytes = await _call(
+      () => _dio.get<List<int>>(
+        _attachmentPath(productId, kind),
+        options: _bearer(token)..responseType = ResponseType.bytes,
+      ),
+    );
+    return Uint8List.fromList(bytes);
+  }
+
+  String _attachmentPath(String productId, AttachmentKind kind) =>
+      '/produtos/${Uri.encodeComponent(productId)}/anexos/${kind.path}';
+
+  // Apresenta o token da sessão no cabeçalho exigido pelas rotas protegidas.
+  Options _bearer(String token) =>
+      Options(headers: {'Authorization': 'Bearer $token'});
+
+  // Registra apenas os dados necessários para identificar a resposta no console.
+  void _logHttp(RequestOptions request, int? status) {
+    if (!kIsWeb) return;
+    final result = status == null ? 'sem resposta HTTP' : 'HTTP $status';
+    debugPrint(
+      '[Lanche Fácil] ${request.method} ${request.uri.path} → $result',
+    );
+  }
+
+  // Preserva o status HTTP e transforma falhas da API em mensagens para a interface.
+  Future<T> _call<T>(Future<Response<T>> Function() send) async {
+    try {
+      final response = await send();
+      _logHttp(response.requestOptions, response.statusCode);
+      final data = response.data;
+      if (data == null) {
+        throw const StaffApiError(null, 'Resposta vazia da API.');
+      }
+      return data;
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      _logHttp(error.requestOptions, status);
+      final data = error.response?.data;
+      if (data is Map && data['erro'] is String) {
+        throw StaffApiError(status, data['erro'] as String);
+      }
+      throw StaffApiError(status, httpErrorMessage(status));
+    }
+  }
+}
