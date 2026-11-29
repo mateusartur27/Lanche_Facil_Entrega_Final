@@ -5,6 +5,7 @@ import 'package:lanche_facil/staff/staff_api.dart';
 
 import '../support/fake_staff_server.dart';
 
+// Testa o cliente HTTP real do app contra um servidor falso em memória.
 void main() {
   late FakeStaffServer server;
   late StaffApi api;
@@ -17,6 +18,7 @@ void main() {
   Future<String> login([String email = testEmail]) async =>
       (await api.signIn(email, testPassword, signup: false)).token;
 
+  // Espera que a chamada falhe com o código HTTP informado.
   Matcher apiError(int status) =>
       throwsA(isA<StaffApiError>().having((e) => e.status, 'status', status));
 

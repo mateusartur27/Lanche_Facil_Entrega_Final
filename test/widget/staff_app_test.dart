@@ -7,6 +7,7 @@ import 'package:lanche_facil/staff/staff_file.dart';
 
 import '../support/fake_staff_server.dart';
 
+// Testes de tela: tocam nos botões e conferem o que aparece, sem aparelho.
 void main() {
   late FakeStaffServer server;
   late FakeNotifications notifications;
@@ -17,6 +18,7 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
   });
 
+  // Abre o app com servidor, notificação e seletor de arquivos falsos.
   Future<void> openApp(WidgetTester tester, DocumentPicker picker) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(420, 1200);

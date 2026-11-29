@@ -76,6 +76,7 @@ class StaffApi {
             defaultValue:
                 'https://lanche-facil-etapa3.mateus2002ns.workers.dev',
           ),
+          // Limites de espera para o app não ficar travado sem resposta.
           connectTimeout: const Duration(seconds: 12),
           receiveTimeout: const Duration(seconds: 25),
           sendTimeout: const Duration(seconds: 25),
@@ -130,6 +131,7 @@ class StaffApi {
     final data = await _call(
       () => _dio.get<List<dynamic>>('/produtos', options: _bearer(token)),
     );
+    // Converte cada item do JSON em um objeto usado pelas telas.
     return data
         .map((item) => CatalogEntry.fromJson(item as Map<String, dynamic>))
         .toList();

@@ -30,6 +30,7 @@ class StaffProduct extends StatefulWidget {
   State<StaffProduct> createState() => _StaffProductState();
 }
 
+// Controla o arquivo escolhido, o envio, o progresso e as mensagens da tela.
 class _StaffProductState extends State<StaffProduct> {
   late final Map<AttachmentKind, Attachment> _attachments;
   Uint8List? _photo;
@@ -56,6 +57,7 @@ class _StaffProductState extends State<StaffProduct> {
     }
   }
 
+  // Mostra uma mensagem de sucesso ou de erro na tela do produto.
   void _feedback(String message, {bool error = false}) {
     if (!mounted) return;
     setState(() {
@@ -64,6 +66,8 @@ class _StaffProductState extends State<StaffProduct> {
     });
   }
 
+  // 401 significa sessão expirada: fecha a tela e avisa o catálogo.
+  // Os demais erros, como o 403, aparecem na própria tela.
   void _apiError(StaffApiError error) {
     if (!mounted) return;
     if (error.status == 401) {
@@ -73,6 +77,7 @@ class _StaffProductState extends State<StaffProduct> {
     }
   }
 
+  // Baixa a foto já enviada para exibir no detalhe do produto.
   Future<void> _loadPhoto() async {
     try {
       final previous = _attachments[AttachmentKind.photo];
@@ -200,6 +205,7 @@ class _StaffProductState extends State<StaffProduct> {
     }
   }
 
+  // Pede a permissão de notificação, exigida a partir do Android 13.
   Future<void> _enableNotifications() async {
     setState(() => _offeringPermission = true);
     final allowed = await widget.notifications.requestPermission();
@@ -220,6 +226,7 @@ class _StaffProductState extends State<StaffProduct> {
     final photo = _attachments[AttachmentKind.photo];
     final file = _selection;
     final progress = _progress;
+    // Impede voltar enquanto o envio está em andamento.
     return PopScope(
       canPop: !_uploading,
       child: Scaffold(

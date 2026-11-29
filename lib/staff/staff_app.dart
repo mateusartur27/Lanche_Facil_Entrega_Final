@@ -26,7 +26,9 @@ class StaffApp extends StatefulWidget {
   State<StaffApp> createState() => _StaffAppState();
 }
 
+// Guarda a sessão (token e perfil) e decide qual tela mostrar.
 class _StaffAppState extends State<StaffApp> {
+  // Nome sob o qual o token fica no armazenamento seguro do Android.
   static const _sessionKey = 'staff.session';
   final _storage = const FlutterSecureStorage();
   late final StaffApi _api = widget.api ?? StaffApi();
@@ -141,9 +143,11 @@ class _StaffAppState extends State<StaffApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Enquanto confere a sessão, mostra apenas o carregamento.
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    // Falha ao validar a sessão (sem internet, por exemplo): permite tentar de novo.
     if (_restoreFailed) {
       return Scaffold(
         body: Center(
@@ -169,6 +173,7 @@ class _StaffAppState extends State<StaffApp> {
       );
     }
 
+    // Controle de acesso: sem sessão válida só existe a tela de login.
     final profile = _profile;
     if (profile == null) {
       return _LoginForm(submit: _login, sessionMessage: _message);

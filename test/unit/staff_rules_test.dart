@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lanche_facil/staff/staff_rules.dart';
 
+// Etapa 1 da apostila: testes das regras, sem tela, rede ou aparelho.
+// Cada grupo cobre cenários válidos, de limite e inválidos.
 void main() {
   group('Validação do arquivo antes do envio', () {
     String? check(String name, int size, [AttachmentKind? kind]) =>

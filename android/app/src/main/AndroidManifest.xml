@@ -2,6 +2,7 @@
     <!-- Permite que o aplicativo faça requisições HTTP para a API REST. -->
     <uses-permission android:name="android.permission.INTERNET"/>
 
+    <!-- Permite exibir a notificação de envio concluído (Android 13 ou mais novo). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Lanche Fácil Gestão"

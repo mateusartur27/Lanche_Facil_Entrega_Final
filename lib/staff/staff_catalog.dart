@@ -42,6 +42,7 @@ class _StaffCatalogState extends State<StaffCatalog> {
     _load();
   }
 
+  // Busca os produtos com o token; um 401 encerra a sessão e volta ao login.
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -62,6 +63,7 @@ class _StaffCatalogState extends State<StaffCatalog> {
     }
   }
 
+  // Abre o produto e, ao voltar, atualiza a lista ou encerra a sessão expirada.
   Future<void> _open(CatalogEntry item) async {
     final expired = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -113,6 +115,7 @@ class _StaffCatalogState extends State<StaffCatalog> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(20),
               children: [
+                // Mostra quem está conectado e o que o perfil permite.
                 Text(widget.profile.email, style: theme.textTheme.titleMedium),
                 Text(
                   widget.profile.canUpload
@@ -137,6 +140,7 @@ class _StaffCatalogState extends State<StaffCatalog> {
                 ],
                 if (!_loading && _error == null && _entries.isEmpty)
                   const Text('Nenhum produto disponível.'),
+                // Um cartão por produto, indicando se já tem foto ou ficha técnica.
                 for (final item in _entries)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),

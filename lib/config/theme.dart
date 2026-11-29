@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Mantém as identidades clara e escura em um único lugar para todas as telas.
 class AppTheme {
+  // Cores da marca: azul nos destaques, verde nas ações e azul-escuro nos textos.
   static const Color blue = Color(0xFF0079BF);
   static const Color green = Color(0xFF5AAC44);
   static const Color darkBlue = Color(0xFF172B4D);
@@ -15,6 +16,7 @@ class AppTheme {
   /// Gera os componentes compartilhados e troca apenas as cores dependentes do brilho.
   static ThemeData _buildTheme(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
+    // Fundo, cartões, bordas e textos mudam entre o tema claro e o escuro.
     final scaffoldColor = isDark
         ? const Color(0xFF101720)
         : const Color(0xFFF4F5F7);
@@ -39,6 +41,7 @@ class AppTheme {
           onSurface: textColor,
         );
 
+    // Estilo único de cartões, botões, campos e avisos em todas as telas.
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
