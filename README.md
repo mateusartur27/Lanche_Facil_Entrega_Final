@@ -209,44 +209,44 @@ Esperado: o app **Lanche Fácil** aparece no aparelho.
 
 #### Parte 2 — No aplicativo
 
-**7. Campos vazios**
-Toque em **Entrar** sem preencher nada.
+**7. Campos vazios**\
+Toque em **Entrar** sem preencher nada.\
 Esperado: aparecem os avisos de e-mail e senha.
 
-**8. Cadastro e login**
-Toque em **Criar conta**, digite um e-mail inventado (ex.: `avaliacao.seunome@exemplo.test`) e uma senha de 8 caracteres ou mais, e toque em **Cadastrar e entrar**. Depois toque em **Sair**, volte para **Entrar**, tente a senha errada e em seguida a certa.
+**8. Cadastro e login**\
+Toque em **Criar conta**, digite um e-mail inventado (ex.: `avaliacao.seunome@exemplo.test`) e uma senha de 8 caracteres ou mais, e toque em **Cadastrar e entrar**. Depois toque em **Sair**, volte para **Entrar**, tente a senha errada e em seguida a certa.\
 Esperado: senha errada mostra **HTTP 401**; a certa abre o cardápio com **Perfil de funcionário**.
 
-**9. Sessão guardada**
-Feche o app pela tela de apps recentes e abra de novo.
+**9. Sessão guardada**\
+Feche o app pela tela de apps recentes e abra de novo.\
 Esperado: entra direto, sem pedir senha.
 
-**10. Permissão de notificação**
-Abra **Cachorro-quente**, toque em **Ativar notificações** e permita.
+**10. Permissão de notificação**\
+Abra **Cachorro-quente**, toque em **Ativar notificações** e permita.\
 Esperado: **Notificações ativadas.**
 
-**11. Validação**
-Veja o botão **Enviar** antes de escolher um arquivo. Depois escolha a foto acima de 1 MiB.
+**11. Validação**\
+Veja o botão **Enviar** antes de escolher um arquivo. Depois escolha a foto acima de 1 MiB.\
 Esperado: o botão fica desabilitado; o app avisa do limite e continua bloqueando o envio.
 
-**12. Enviar uma foto**
-Em **Foto do produto**, escolha a foto menor, confira o nome e o tamanho e toque em **Enviar**.
+**12. Enviar uma foto**\
+Em **Foto do produto**, escolha a foto menor, confira o nome e o tamanho e toque em **Enviar**.\
 Esperado: barra de progresso (rápida em redes boas), mensagem **Arquivo salvo no servidor.**, foto no produto e notificação **Arquivo enviado com sucesso**.
 
-**13. Enviar a ficha técnica**
-Selecione **Ficha técnica**, envie o PDF e toque no ícone de baixar.
+**13. Enviar a ficha técnica**\
+Selecione **Ficha técnica**, envie o PDF e toque no ícone de baixar.\
 Esperado: a ficha aparece pelo nome, o PDF baixado é o mesmo e chega outra notificação.
 
-**14. Usuário sem permissão**
-Toque em **Sair** e entre com `consulta@lanchefacil.test`, senha `ConsultaFANS2026!` (conta de demonstração). Abra um produto, escolha um arquivo e toque em **Enviar**.
+**14. Usuário sem permissão**\
+Toque em **Sair** e entre com `consulta@lanchefacil.test`, senha `ConsultaFANS2026!` (conta de demonstração). Abra um produto, escolha um arquivo e toque em **Enviar**.\
 Esperado: **Perfil de consulta** e erro **HTTP 403**; nada é salvo.
 
-**15. Logout**
-Toque em **Sair**, use o botão Voltar e reabra o app.
+**15. Logout**\
+Toque em **Sair**, use o botão Voltar e reabra o app.\
 Esperado: continua na tela de login.
 
-**16. Arquivos continuam no servidor**
-Entre com a conta do passo 8 e abra **Cachorro-quente**.
+**16. Arquivos continuam no servidor**\
+Entre com a conta do passo 8 e abra **Cachorro-quente**.\
 Esperado: a foto e a ficha continuam lá.
 
 ### Organização do projeto
