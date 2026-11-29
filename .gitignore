@@ -58,3 +58,6 @@ cloudflare-api/.wrangler/
 
 # Build web publicado junto com a API (gerado por flutter build web)
 cloudflare-api/public/
+
+# Cache e dependências criados pelo Wrangler ao rodar a API no computador
+node_modules/

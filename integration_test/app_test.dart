@@ -79,4 +79,61 @@ void main() {
     expect(await storage.read(key: 'staff.session'), isNull);
     expect(find.text('Salgado assado'), findsNothing);
   });
+  // Monta o app com dados controlados, sem sessão guardada.
+  Future<FakeStaffServer> openApp(WidgetTester tester) async {
+    await storage.deleteAll();
+    final server = FakeStaffServer();
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: StaffApp(
+          api: StaffApi(adapter: server),
+          notifications: FakeNotifications(),
+          pickFile: fakePicker('foto-de-teste.png'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return server;
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    await tester.ensureVisible(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> signIn(
+    WidgetTester tester,
+    String email,
+    String password,
+  ) async {
+    await tester.enterText(find.byKey(const Key('email')), email);
+    await tester.enterText(find.byKey(const Key('password')), password);
+    await tapKey(tester, 'submit-login');
+  }
+
+  testWidgets('senha incorreta mostra HTTP 401 e não abre a área restrita', (
+    tester,
+  ) async {
+    await openApp(tester);
+    await signIn(tester, testEmail, 'senha-errada');
+
+    expect(find.textContaining('HTTP 401'), findsOneWidget);
+    expect(find.text('Perfil de funcionário'), findsNothing);
+    expect(await storage.read(key: 'staff.session'), isNull);
+  });
+
+  testWidgets('usuário sem permissão recebe HTTP 403 no envio', (tester) async {
+    final server = await openApp(tester);
+    await signIn(tester, viewerEmail, testPassword);
+    await tapKey(tester, 'product-salgado');
+    await tapKey(tester, 'select-file');
+    await tapKey(tester, 'upload-file');
+
+    expect(find.textContaining('HTTP 403 ·'), findsOneWidget);
+    expect(find.text('Arquivo salvo no servidor.'), findsNothing);
+    expect(server.uploads, hasLength(1));
+  });
 }

@@ -277,6 +277,7 @@ class _StaffProductState extends State<StaffProduct> {
                         trailing: sheet == null
                             ? null
                             : IconButton(
+                                key: const Key('download-sheet'),
                                 tooltip: 'Baixar ficha técnica',
                                 onPressed: _busy
                                     ? null
@@ -359,6 +360,7 @@ class _StaffProductState extends State<StaffProduct> {
                 ],
                 if (widget.canUpload && widget.notifications.supported)
                   TextButton.icon(
+                    key: const Key('enable-notifications'),
                     onPressed: _busy ? null : _enableNotifications,
                     icon: const Icon(Icons.notifications_outlined),
                     label: const Text('Ativar notificações'),

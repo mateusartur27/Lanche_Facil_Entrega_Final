@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lanche_facil/staff/staff_rules.dart';
 
-// Etapa 1 da apostila: testes das regras, sem tela, rede ou aparelho.
-// Cada grupo cobre cenários válidos, de limite e inválidos.
+// Testes das regras de negócio, sem tela, rede ou aparelho. Cada regra tem
+// cenários válido, de limite e inválido, e nenhum teste depende de outro.
 void main() {
   group('Validação do arquivo antes do envio', () {
     String? check(String name, int size, [AttachmentKind? kind]) =>
@@ -17,6 +17,15 @@ void main() {
       expect(check('foto.JPG', 2000), isNull);
       expect(check('foto.jpeg', 2000), isNull);
       expect(check('ficha.pdf', 2000, AttachmentKind.sheet), isNull);
+    });
+
+    test('cenário válido: PDF de 1 MB (1.000.000 bytes)', () {
+      // Preparação
+      const size = 1000 * 1000;
+      // Execução
+      final problem = check('ficha.pdf', size, AttachmentKind.sheet);
+      // Verificação
+      expect(problem, isNull);
     });
 
     test('cenário de limite: exatamente 1 MiB passa e 1 byte a mais não', () {
@@ -43,22 +52,47 @@ void main() {
   });
 
   group('Validação do login', () {
-    test('aceita e-mail válido e recusa os incompletos', () {
-      expect(validateEmail(' pessoa@exemplo.test '), isNull);
-      expect(validateEmail('pessoa@exemplo'), isNotNull);
-      expect(validateEmail(''), isNotNull);
-      expect(validateEmail(null), isNotNull);
-    });
+    test(
+      'cenário válido: e-mail completo e senha com 8 caracteres ou mais',
+      () {
+        expect(validateEmail(' pessoa@exemplo.test '), isNull);
+        expect(validatePassword('abcdefghij'), isNull);
+      },
+    );
 
-    test('senha deve ter de 8 a 128 caracteres', () {
-      expect(validatePassword('1234567'), isNotNull);
-      expect(validatePassword('12345678'), isNull);
+    test('cenário de limite: senha com 7, 8, 128 e 129 caracteres', () {
+      expect(validatePassword('a' * 7), isNotNull);
+      expect(validatePassword('a' * 8), isNull);
       expect(validatePassword('a' * 128), isNull);
       expect(validatePassword('a' * 129), isNotNull);
     });
+
+    test('cenário inválido: e-mail incompleto, vazio ou ausente', () {
+      expect(validateEmail('pessoa@exemplo'), isNotNull);
+      expect(validateEmail(''), isNotNull);
+      expect(validateEmail(null), isNotNull);
+      expect(validatePassword(null), isNotNull);
+    });
   });
 
-  group('Progresso, tamanho e mensagens HTTP', () {
+  group('Mensagens para os códigos HTTP', () {
+    test('cenário válido: 401 e 403 têm mensagens próprias', () {
+      expect(httpErrorMessage(401), contains('sessão expirou'));
+      expect(httpErrorMessage(403), contains('permissão'));
+    });
+
+    test('cenário de limite: 500 é erro do servidor e 499 não', () {
+      expect(httpErrorMessage(500), contains('indisponível'));
+      expect(httpErrorMessage(499), isNot(contains('indisponível')));
+    });
+
+    test('cenário inválido: sem resposta ou código desconhecido', () {
+      expect(httpErrorMessage(null), contains('conexão'));
+      expect(httpErrorMessage(418), contains('Falha de comunicação'));
+    });
+  });
+
+  group('Progresso e tamanho exibidos', () {
     test('o progresso fica entre 0 e 1', () {
       expect(uploadFraction(0, 100), 0);
       expect(uploadFraction(50, 100), 0.5);
@@ -69,13 +103,6 @@ void main() {
     test('formata bytes e KiB', () {
       expect(formatSize(512), '512 B');
       expect(formatSize(1536), '1.5 KiB');
-    });
-
-    test('401, 403, erro do servidor e falta de conexão', () {
-      expect(httpErrorMessage(401), contains('sessão expirou'));
-      expect(httpErrorMessage(403), contains('permissão'));
-      expect(httpErrorMessage(503), contains('indisponível'));
-      expect(httpErrorMessage(null), contains('conexão'));
     });
   });
 }

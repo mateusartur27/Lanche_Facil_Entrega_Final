@@ -368,6 +368,7 @@ class _LoginFormState extends State<_LoginForm> {
                             ),
                           ),
                           TextButton(
+                            key: const Key('toggle-signup'),
                             onPressed: _busy
                                 ? null
                                 : () => setState(() {

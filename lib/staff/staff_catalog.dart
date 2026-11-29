@@ -146,6 +146,7 @@ class _StaffCatalogState extends State<StaffCatalog> {
                     padding: const EdgeInsets.only(top: 10),
                     child: Card(
                       child: ListTile(
+                        key: Key('product-${item.product.id}'),
                         leading: Icon(
                           item.attachments.containsKey(AttachmentKind.photo)
                               ? Icons.image_outlined

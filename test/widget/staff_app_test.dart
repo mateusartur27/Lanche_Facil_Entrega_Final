@@ -83,7 +83,7 @@ void main() {
     await tapAndSettle(tester, find.byKey(const Key('select-file')));
     await tapAndSettle(tester, find.byKey(const Key('upload-file')));
 
-    expect(find.textContaining('HTTP 403'), findsWidgets);
+    expect(find.textContaining('HTTP 403 ·'), findsWidgets);
     expect(notifications.shown, isEmpty);
   });
 
