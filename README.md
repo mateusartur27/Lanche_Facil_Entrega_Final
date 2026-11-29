@@ -76,6 +76,27 @@ O APK é assinado com a chave de depuração. Se já houver uma versão assinada
 
 ## 5. Testes e informações adicionais
 
+### Funcionalidades
+
+- Criar conta, entrar e sair.
+- Continuar conectado ao fechar e abrir o app.
+- Consultar os produtos do cardápio.
+- Enviar a foto (PNG ou JPG) e a ficha técnica (PDF) de um produto, com até 1 MiB.
+- Ver a foto enviada e baixar a ficha técnica.
+- Receber uma notificação quando o envio termina.
+- Dois perfis: **funcionário** envia arquivos; **consulta** apenas visualiza.
+
+### Como executar
+
+Com o projeto baixado (veja o [item 4](#4-como-gerar-o-apk)) e um emulador aberto ou celular conectado com depuração USB:
+
+```bash
+flutter pub get
+flutter run
+```
+
+No app, toque em **Criar conta** e use um e-mail inventado e uma senha de 8 caracteres ou mais. É preciso ter internet.
+
 ### Atividade de testes e documentação
 
 - ✅ **Etapa 1 — Testes unitários** das regras do app, com casos válidos, de limite e inválidos: [test/unit](test/unit). Passo 2 do roteiro.
