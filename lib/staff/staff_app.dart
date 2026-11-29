@@ -83,8 +83,18 @@ class _StaffAppState extends State<StaffApp> {
   }
 
   // Só abre a gestão depois que a API aceita as credenciais e emite o token.
-  Future<void> _login(String email, String password, bool signup) async {
-    final result = await _api.signIn(email, password, signup: signup);
+  Future<void> _login(
+    String email,
+    String password,
+    bool signup,
+    bool viewer,
+  ) async {
+    final result = await _api.signIn(
+      email,
+      password,
+      signup: signup,
+      viewer: viewer,
+    );
     if (_persistSession) {
       try {
         // A gravação segura acontece antes de liberar a tela protegida.
@@ -194,7 +204,7 @@ class _StaffAppState extends State<StaffApp> {
 class _LoginForm extends StatefulWidget {
   const _LoginForm({required this.submit, required this.sessionMessage});
 
-  final Future<void> Function(String, String, bool) submit;
+  final Future<void> Function(String, String, bool, bool) submit;
   final String? sessionMessage;
 
   @override
@@ -206,6 +216,7 @@ class _LoginFormState extends State<_LoginForm> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _signup = false;
+  bool _viewer = false;
   bool _busy = false;
   bool _obscure = true;
   String? _error;
@@ -226,7 +237,7 @@ class _LoginFormState extends State<_LoginForm> {
       _error = null;
     });
     try {
-      await widget.submit(_email.text.trim(), _password.text, _signup);
+      await widget.submit(_email.text.trim(), _password.text, _signup, _viewer);
     } on StaffApiError catch (error) {
       if (mounted) setState(() => _error = error.toString());
     } finally {
@@ -322,6 +333,21 @@ class _LoginFormState extends State<_LoginForm> {
                             ),
                             validator: validatePassword,
                           ),
+                          // Só no cadastro: cria uma conta sem permissão de envio.
+                          if (_signup)
+                            CheckboxListTile(
+                              key: const Key('viewer-account'),
+                              value: _viewer,
+                              onChanged: _busy
+                                  ? null
+                                  : (value) => setState(() => _viewer = value!),
+                              contentPadding: EdgeInsets.zero,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              title: const Text('Conta de consulta'),
+                              subtitle: const Text(
+                                'Só visualiza, não envia arquivos.',
+                              ),
+                            ),
                           if (message != null) ...[
                             const SizedBox(height: 12),
                             Text(
@@ -346,6 +372,7 @@ class _LoginFormState extends State<_LoginForm> {
                                 ? null
                                 : () => setState(() {
                                     _signup = !_signup;
+                                    _viewer = false;
                                     _error = null;
                                   }),
                             child: Text(

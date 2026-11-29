@@ -70,7 +70,9 @@ class FakeStaffServer implements HttpClientAdapter {
       }
       final token = 'token-${++_sessions}';
       _validTokens.add(token);
-      _profiles[token] = email == viewerEmail ? 'consulta' : 'funcionario';
+      _profiles[token] = email == viewerEmail || data['perfil'] == 'consulta'
+          ? 'consulta'
+          : 'funcionario';
       return _json({
         'token': token,
         'email': email,

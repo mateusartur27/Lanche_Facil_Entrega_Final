@@ -10,26 +10,27 @@ Aplicativo Flutter da disciplina de Desenvolvimento de Aplicações Móveis e Di
 4. [Como gerar o APK](#4-como-gerar-o-apk)
 5. [Testes de software e documentação técnica](#5-testes-de-software-e-documentação-técnica)
 6. [Informações adicionais](#6-informações-adicionais)
+7. [Roteiro de testes](#7-roteiro-de-testes)
 
 ## 1. Requisitos funcionais
 
-Todos os requisitos estão implementados. A coluna **Teste** indica o passo do [roteiro de testes](#roteiro-de-testes).
+Todos os requisitos estão implementados. A coluna **Teste** indica o passo do [roteiro de testes](#7-roteiro-de-testes).
 
 | Nº | Requisito | Como cumprimos | Código | Teste |
 |---|---|---|---|---|
-| ✅ 01 | **Tela de login:** campos de e-mail e senha para autenticação | Formulário com os dois campos, validados antes do envio; serve para entrar e criar conta | [Formulário de login](lib/staff/staff_app.dart#L193-L367) | 7, 8 |
-| ✅ 02 | **Autenticação por token:** enviar as credenciais a uma API e receber um token | O app envia e-mail e senha; a API confere e devolve um token | [Envio no app](lib/staff/staff_api.dart#L90-L106) · [Emissão na API](cloudflare-api/src/session.js#L60-L68) | 8 |
-| ✅ 03 | **Armazenamento do token:** estratégia adequada para dados sensíveis | Token guardado no armazenamento seguro do Android (`flutter_secure_storage`) | [Gravação](lib/staff/staff_app.dart#L85-L105) · [Leitura ao reabrir](lib/staff/staff_app.dart#L53-L83) | 9 |
-| ✅ 04 | **Requisições autenticadas:** `Authorization: Bearer` nos endpoints protegidos | Perfil, cardápio, envio, download e logout levam o cabeçalho | [Cabeçalho Bearer](lib/staff/staff_api.dart#L179-L181) · [Validação na API](cloudflare-api/src/session.js#L70-L83) | 9, 12 |
-| ✅ 05 | **Controle de acesso** conforme autenticação e permissões | Sem sessão, só aparece o login. O perfil de consulta não consegue enviar | [Tela conforme a sessão](lib/staff/staff_app.dart#L176-L189) · [Permissão na API](cloudflare-api/src/catalog.js#L29-L32) | 14 |
-| ✅ 06 | **Seleção de arquivos** PDF, PNG ou JPG com o seletor do aparelho | Seletor do Android filtrado pelo tipo de anexo | [Seletor](lib/staff/staff_file.dart#L28-L40) · [Formatos aceitos](lib/staff/staff_rules.dart#L13-L31) | 12, 13 |
-| ✅ 07 | **Informações do arquivo:** nome e tamanho antes do envio | Aparecem logo abaixo do botão de seleção | [Nome e tamanho](lib/staff/staff_product.dart#L327-L334) | 12 |
-| ✅ 08 | **Validação:** impedir envio sem arquivo ou acima do limite | Limite definido: **1 MiB**. O botão Enviar fica desabilitado sem arquivo válido; a API também recusa | [Regra](lib/staff/staff_rules.dart#L50-L69) · [Botão](lib/staff/staff_product.dart#L336-L342) · [Na API](cloudflare-api/src/catalog.js#L37-L45) | 11 |
-| ✅ 09 | **Upload para API** com `POST` e `multipart/form-data` | Envio no campo `arquivo`; a API grava no banco | [Envio](lib/staff/staff_api.dart#L140-L159) · [Recebimento](cloudflare-api/src/catalog.js#L28-L69) | 12, 13, 16 |
-| ✅ 10 | **Progresso do upload:** indicador visual | Barra de progresso com percentual | [Cálculo](lib/staff/staff_product.dart#L148-L153) · [Envio em blocos](lib/staff/staff_api.dart#L214-L230) · [Barra](lib/staff/staff_product.dart#L350-L359) | 12 |
-| ✅ 11 | **Tratamento de respostas**, incluindo HTTP 200, 401 e 403 | 200 confirma o envio; 401 volta ao login; 403 mostra falta de permissão | [Erros](lib/staff/staff_api.dart#L192-L211) · [401 na tela](lib/staff/staff_product.dart#L69-L78) · [Respostas da API](cloudflare-api/src/index.js#L43-L48) | 8, 12, 14 |
-| ✅ 12 | **Notificação** local de documento enviado | "Arquivo enviado com sucesso", depois que a API confirma | [Notificação](lib/staff/staff_notifications.dart#L40-L71) · [Chamada](lib/staff/staff_product.dart#L161-L170) | 10, 12, 13 |
-| ✅ 13 | **Logout:** remover o token e bloquear as áreas protegidas | Apaga o token do aparelho, revoga no servidor e volta ao login | [No app](lib/staff/staff_app.dart#L107-L142) · [Na API](cloudflare-api/src/session.js#L85-L89) | 15 |
+| ✅ 01 | **Tela de login:** campos de e-mail e senha para autenticação | Formulário com os dois campos, validados antes do envio; serve para entrar e criar conta (de funcionário ou de consulta) | [Formulário de login](lib/staff/staff_app.dart#L203-L394) | 7, 8 |
+| ✅ 02 | **Autenticação por token:** enviar as credenciais a uma API e receber um token | O app envia e-mail e senha; a API confere e devolve um token | [Envio no app](lib/staff/staff_api.dart#L90-L113) · [Emissão na API](cloudflare-api/src/session.js#L62-L70) | 8 |
+| ✅ 03 | **Armazenamento do token:** estratégia adequada para dados sensíveis | Token guardado no armazenamento seguro do Android (`flutter_secure_storage`) | [Gravação](lib/staff/staff_app.dart#L85-L115) · [Leitura ao reabrir](lib/staff/staff_app.dart#L53-L83) | 9 |
+| ✅ 04 | **Requisições autenticadas:** `Authorization: Bearer` nos endpoints protegidos | Perfil, cardápio, envio, download e logout levam o cabeçalho | [Cabeçalho Bearer](lib/staff/staff_api.dart#L189-L191) · [Validação na API](cloudflare-api/src/session.js#L72-L85) | 9, 13 |
+| ✅ 05 | **Controle de acesso** conforme autenticação e permissões | Sem sessão, só aparece o login. A conta de consulta, escolhida no cadastro, não consegue enviar | [Tela conforme a sessão](lib/staff/staff_app.dart#L186-L199) · [Permissão na API](cloudflare-api/src/catalog.js#L29-L32) | 15 |
+| ✅ 06 | **Seleção de arquivos** PDF, PNG ou JPG com o seletor do aparelho | Seletor do Android filtrado pelo tipo de anexo | [Seletor](lib/staff/staff_file.dart#L28-L40) · [Formatos aceitos](lib/staff/staff_rules.dart#L13-L31) | 13, 14 |
+| ✅ 07 | **Informações do arquivo:** nome e tamanho antes do envio | Aparecem logo abaixo do botão de seleção | [Nome e tamanho](lib/staff/staff_product.dart#L327-L334) | 13 |
+| ✅ 08 | **Validação:** impedir envio sem arquivo ou acima do limite | Limite definido: **1 MiB** (1.048.576 bytes). Um arquivo com exatamente esse tamanho é aceito. O botão Enviar fica desabilitado sem arquivo válido; a API também recusa | [Regra](lib/staff/staff_rules.dart#L50-L69) · [Botão](lib/staff/staff_product.dart#L336-L342) · [Na API](cloudflare-api/src/catalog.js#L37-L45) | 11, 12 |
+| ✅ 09 | **Upload para API** com `POST` e `multipart/form-data` | Envio no campo `arquivo`; a API grava no banco | [Envio](lib/staff/staff_api.dart#L147-L169) · [Recebimento](cloudflare-api/src/catalog.js#L28-L69) | 13, 14, 17 |
+| ✅ 10 | **Progresso do upload:** indicador visual | Barra de progresso com percentual | [Cálculo](lib/staff/staff_product.dart#L148-L153) · [Envio em blocos](lib/staff/staff_api.dart#L224-L240) · [Barra](lib/staff/staff_product.dart#L350-L359) | 13 |
+| ✅ 11 | **Tratamento de respostas**, incluindo HTTP 200, 401 e 403 | 200 confirma o envio; 401 volta ao login; 403 mostra falta de permissão | [Erros](lib/staff/staff_api.dart#L202-L221) · [401 na tela](lib/staff/staff_product.dart#L69-L78) · [Respostas da API](cloudflare-api/src/index.js#L43-L48) | 8, 13, 15 |
+| ✅ 12 | **Notificação** local de documento enviado | "Arquivo enviado com sucesso", depois que a API confirma | [Notificação](lib/staff/staff_notifications.dart#L40-L71) · [Chamada](lib/staff/staff_product.dart#L161-L170) | 10, 13, 14 |
+| ✅ 13 | **Logout:** remover o token e bloquear as áreas protegidas | Apaga o token do aparelho, revoga no servidor e volta ao login | [No app](lib/staff/staff_app.dart#L117-L152) · [Na API](cloudflare-api/src/session.js#L87-L91) | 16 |
 
 ## 2. Tecnologias e recursos
 
@@ -37,21 +38,21 @@ Todos os requisitos estão implementados. A coluna **Teste** indica o passo do [
 |---|---|---|
 | ✅ **Framework e linguagem:** Flutter e Dart | Flutter 3.41.9 e Dart 3.11 | [pubspec.yaml](pubspec.yaml) · [Entrada do app](lib/main.dart) |
 | ✅ **Seleção de arquivos:** `file_picker` | `file_picker` ^12.3 | [Seletor](lib/staff/staff_file.dart#L28-L40) |
-| ✅ **Comunicação HTTP:** Dio ou http | `dio` ^5.9 | [Cliente da API](lib/staff/staff_api.dart#L64-L106) |
-| ✅ **Upload:** `multipart/form-data` | `FormData` do Dio | [Envio](lib/staff/staff_api.dart#L140-L159) |
+| ✅ **Comunicação HTTP:** Dio ou http | `dio` ^5.9 | [Cliente da API](lib/staff/staff_api.dart#L64-L113) |
+| ✅ **Upload:** `multipart/form-data` | `FormData` do Dio | [Envio](lib/staff/staff_api.dart#L147-L169) |
 | ✅ **Notificações locais:** `flutter_local_notifications` | Versão 19.5.0 | [Serviço de notificação](lib/staff/staff_notifications.dart) |
-| ✅ **Autenticação:** token de acesso (Bearer) | Token que expira em 24 horas, guardado com `flutter_secure_storage` | [Bearer](lib/staff/staff_api.dart#L179-L181) · [Sessões na API](cloudflare-api/src/session.js) |
+| ✅ **Autenticação:** token de acesso (Bearer) | Token que expira em 24 horas, guardado com `flutter_secure_storage` | [Bearer](lib/staff/staff_api.dart#L189-L191) · [Sessões na API](cloudflare-api/src/session.js) |
 | ✅ **Backend:** API REST com autenticação e upload | API própria em Cloudflare Workers com banco D1 ([rotas](docs/API.md)) | [Rotas](cloudflare-api/src/index.js) · [Banco](cloudflare-api/schema.sql) |
 
 ## 3. Fluxo esperado da aplicação
 
 | Passo pedido | Como o app faz | Código | Teste |
 |---|---|---|---|
-| ✅ **1. Login do usuário:** informa e-mail e senha, enviados para a API | Botão **Entrar** (ou **Criar conta**) envia os dados para `/auth/login` ou `/auth/cadastro` | [Tela](lib/staff/staff_app.dart#L220-L235) · [Requisição](lib/staff/staff_api.dart#L90-L106) | 8 |
-| ✅ **2. Recebimento do token:** o app recebe e armazena | Guarda o token com segurança antes de abrir o cardápio | [Recebe e grava](lib/staff/staff_app.dart#L85-L105) | 8, 9 |
-| ✅ **3. Seleção do documento:** escolhe o arquivo e confere nome e tamanho | No produto, escolhe foto ou ficha técnica; o app valida e mostra os dados | [Seleção](lib/staff/staff_product.dart#L97-L129) · [Nome e tamanho](lib/staff/staff_product.dart#L327-L334) | 11, 12 |
-| ✅ **4. Envio para a API:** `POST multipart/form-data` com o token | Botão **Enviar**, com barra de progresso | [Tela](lib/staff/staff_product.dart#L131-L154) · [Requisição](lib/staff/staff_api.dart#L140-L159) | 12, 13 |
-| ✅ **5. Notificação de conclusão** após o sucesso da API | O aviso só aparece depois da resposta de sucesso | [Após a confirmação](lib/staff/staff_product.dart#L155-L170) | 12, 13 |
+| ✅ **1. Login do usuário:** informa e-mail e senha, enviados para a API | Botão **Entrar** (ou **Criar conta**) envia os dados para `/auth/login` ou `/auth/cadastro` | [Tela](lib/staff/staff_app.dart#L231-L246) · [Requisição](lib/staff/staff_api.dart#L90-L113) | 8 |
+| ✅ **2. Recebimento do token:** o app recebe e armazena | Guarda o token com segurança antes de abrir o cardápio | [Recebe e grava](lib/staff/staff_app.dart#L85-L115) | 8, 9 |
+| ✅ **3. Seleção do documento:** escolhe o arquivo e confere nome e tamanho | No produto, escolhe foto ou ficha técnica; o app valida e mostra os dados | [Seleção](lib/staff/staff_product.dart#L97-L129) · [Nome e tamanho](lib/staff/staff_product.dart#L327-L334) | 11, 13 |
+| ✅ **4. Envio para a API:** `POST multipart/form-data` com o token | Botão **Enviar**, com barra de progresso | [Tela](lib/staff/staff_product.dart#L131-L154) · [Requisição](lib/staff/staff_api.dart#L147-L169) | 13, 14 |
+| ✅ **5. Notificação de conclusão** após o sucesso da API | O aviso só aparece depois da resposta de sucesso | [Após a confirmação](lib/staff/staff_product.dart#L155-L170) | 13, 14 |
 
 As requisições são reais: o app usa a API publicada em `https://lanche-facil-etapa3.mateus2002ns.workers.dev`, sem simulação de login ou de upload.
 
@@ -108,7 +109,7 @@ O teste usa um [servidor controlado](test/support/fake_staff_server.dart), para 
 | ✅ `README.md` na raiz do projeto | Este arquivo | [README.md](README.md) |
 | ✅ Objetivo e funcionalidades | Apresentação no topo e lista de funcionalidades | [Funcionalidades](#funcionalidades) |
 | ✅ Tecnologias, dependências e como executar | Tabela de tecnologias e instruções | [Item 2](#2-tecnologias-e-recursos) · [Como executar](#como-executar) · [pubspec.yaml](pubspec.yaml) |
-| ✅ Como executar os testes unitários e de integração | Comandos abaixo e roteiro completo | [Roteiro](#roteiro-de-testes) |
+| ✅ Como executar os testes unitários e de integração | Comandos abaixo e roteiro completo | [Roteiro](#7-roteiro-de-testes) |
 | ✅ Organização das pastas e principais serviços | Lista de pastas e arquivos | [Organização](#organização-do-projeto) |
 | ✅ Comentários `///` e `dart doc` | Classes e métodos principais comentados | [Exemplo](lib/staff/staff_rules.dart#L50-L69) · `dart doc` |
 | ✅ Documentação da API | Endereço, rotas, envio, respostas, erros e autenticação | [docs/API.md](docs/API.md) |
@@ -129,10 +130,10 @@ O primeiro roda sem aparelho. O segundo precisa de um emulador aberto ou celular
 - Criar conta, entrar e sair.
 - Continuar conectado ao fechar e abrir o app.
 - Consultar os produtos do cardápio.
-- Enviar a foto (PNG ou JPG) e a ficha técnica (PDF) de um produto, com até 1 MiB.
+- Enviar a foto (PNG ou JPG) e a ficha técnica (PDF) de um produto, com até 1 MiB (1.048.576 bytes, inclusive).
 - Ver a foto enviada e baixar a ficha técnica.
 - Receber uma notificação quando o envio termina.
-- Dois perfis: **funcionário** envia arquivos; **consulta** apenas visualiza.
+- Dois perfis, escolhidos no cadastro: **funcionário** envia arquivos; **consulta** apenas visualiza.
 
 ### Como executar
 
@@ -143,9 +144,33 @@ flutter pub get
 flutter run
 ```
 
-**Não existe conta pronta para configurar:** no app, toque em **Criar conta**, use um e-mail inventado e uma senha de 8 caracteres ou mais e toque em **Cadastrar e entrar**. A conta entra na hora, sem confirmação por e-mail. É preciso ter internet.
+### Como criar uma conta
 
-### Roteiro de testes
+Não há conta pronta nem confirmação por e-mail: cada pessoa cria a sua no próprio app, e ela entra na hora. É preciso ter internet.
+
+1. Toque em **Criar conta**.
+2. Digite um e-mail (pode ser inventado) e uma senha de 8 caracteres ou mais.
+3. Escolha o tipo de conta:
+   - **funcionário** (envia arquivos): deixe a caixa **Conta de consulta** desmarcada;
+   - **consulta** (só visualiza): marque a caixa **Conta de consulta**.
+4. Toque em **Cadastrar e entrar**.
+
+### Organização do projeto
+
+- `lib/main.dart` — entrada do app
+- `lib/staff/staff_app.dart` — login, sessão e logout
+- `lib/staff/staff_catalog.dart` e `staff_product.dart` — cardápio e envio de arquivos
+- `lib/staff/staff_api.dart` — comunicação com a API
+- `lib/staff/staff_notifications.dart` — notificação local
+- `lib/staff/staff_file.dart` — seleção de arquivos
+- `lib/staff/staff_rules.dart` — regras de validação, testadas sem tela
+- `test/` e `integration_test/` — testes
+- `docs/` — rotas da API e arquivos para o teste do limite
+- `cloudflare-api/` — servidor
+
+Não é preciso configurar nada para executar. Endereço, rotas da API e como rodar o servidor no computador estão em [docs/API.md](docs/API.md).
+
+## 7. Roteiro de testes
 
 Siga os passos na ordem. Eles testam tudo o que está neste README.
 
@@ -154,9 +179,15 @@ Siga os passos na ordem. Eles testam tudo o que está neste README.
 - Faça o item [4. Como gerar o APK](#4-como-gerar-o-apk) até `flutter pub get`.
 - Abra um emulador Android ou conecte um celular com depuração USB.
 - Tenha internet. O passo 5 também usa o Node.js 22.
-- Separe uma foto e um PDF de até 1 MiB, e uma foto **acima** de 1 MiB. No emulador, arraste os arquivos para a janela dele.
+- Coloque no aparelho os arquivos de [docs/arquivos-teste](docs/arquivos-teste), mais uma foto e um PDF seus, menores que 1 MiB. No emulador, arraste os arquivos para a janela dele.
 
-#### Parte 1 — No terminal
+| Arquivo | Tamanho | O app deve |
+|---|---|---|
+| `foto-exatamente-1mib.png` | 1.048.576 bytes | aceitar |
+| `ficha-exatamente-1mib.pdf` | 1.048.576 bytes | aceitar |
+| `foto-1mib-mais-1-byte.png` | 1.048.577 bytes | recusar |
+
+### Parte 1 — No terminal
 
 **1. Analisar o código**
 
@@ -207,14 +238,25 @@ flutter install --release
 
 Esperado: o app **Lanche Fácil** aparece no aparelho.
 
-#### Parte 2 — No aplicativo
+### Parte 2 — No aplicativo
+
+Os passos seguem a ordem do [fluxo esperado](#3-fluxo-esperado-da-aplicação) e testam também o restante dos requisitos:
+
+| Fluxo pedido | Passos |
+|---|---|
+| 1. Login do usuário | 7, 8 |
+| 2. Recebimento do token | 8, 9 |
+| 3. Seleção do documento | 11 a 14 |
+| 4. Envio para a API | 12 a 14 |
+| 5. Notificação de conclusão | 10, 12 a 14 |
+| Permissões, logout e arquivos salvos | 15 a 17 |
 
 **7. Campos vazios**\
 Toque em **Entrar** sem preencher nada.\
 Esperado: aparecem os avisos de e-mail e senha.
 
 **8. Cadastro e login**\
-Toque em **Criar conta**, digite um e-mail inventado (ex.: `avaliacao.seunome@exemplo.test`) e uma senha de 8 caracteres ou mais, e toque em **Cadastrar e entrar**. Depois toque em **Sair**, volte para **Entrar**, tente a senha errada e em seguida a certa.\
+Toque em **Criar conta**, digite um e-mail inventado (ex.: `avaliacao.seunome@exemplo.test`) e uma senha de 8 caracteres ou mais, deixe **Conta de consulta** desmarcada e toque em **Cadastrar e entrar**. Depois toque em **Sair**, volte para **Entrar**, tente a senha errada e em seguida a certa.\
 Esperado: senha errada mostra **HTTP 401**; a certa abre o cardápio com **Perfil de funcionário**.
 
 **9. Sessão guardada**\
@@ -226,39 +268,29 @@ Abra **Cachorro-quente**, toque em **Ativar notificações** e permita.\
 Esperado: **Notificações ativadas.**
 
 **11. Validação**\
-Veja o botão **Enviar** antes de escolher um arquivo. Depois escolha a foto acima de 1 MiB.\
+Veja o botão **Enviar** antes de escolher um arquivo. Depois escolha `foto-1mib-mais-1-byte.png`.\
 Esperado: o botão fica desabilitado; o app avisa do limite e continua bloqueando o envio.
 
-**12. Enviar uma foto**\
-Em **Foto do produto**, escolha a foto menor, confira o nome e o tamanho e toque em **Enviar**.\
+**12. Arquivo com exatamente 1 MiB**\
+Em **Foto do produto**, escolha `foto-exatamente-1mib.png` e toque em **Enviar**. Em **Ficha técnica**, faça o mesmo com `ficha-exatamente-1mib.pdf`.\
+Esperado: os dois são aceitos, com **Arquivo salvo no servidor.** e a notificação.
+
+**13. Enviar uma foto**\
+Em **Foto do produto**, escolha a sua foto, confira o nome e o tamanho e toque em **Enviar**.\
 Esperado: barra de progresso (rápida em redes boas), mensagem **Arquivo salvo no servidor.**, foto no produto e notificação **Arquivo enviado com sucesso**.
 
-**13. Enviar a ficha técnica**\
-Selecione **Ficha técnica**, envie o PDF e toque no ícone de baixar.\
+**14. Enviar a ficha técnica**\
+Selecione **Ficha técnica**, envie o seu PDF e toque no ícone de baixar.\
 Esperado: a ficha aparece pelo nome, o PDF baixado é o mesmo e chega outra notificação.
 
-**14. Usuário sem permissão**\
-Toque em **Sair** e entre com `consulta@lanchefacil.test`, senha `ConsultaFANS2026!` (conta de demonstração). Abra um produto, escolha um arquivo e toque em **Enviar**.\
+**15. Conta de consulta (sem permissão)**\
+Toque em **Sair** e em **Criar conta**. Use outro e-mail inventado, **marque a caixa Conta de consulta** e toque em **Cadastrar e entrar**. Abra um produto, escolha um arquivo e toque em **Enviar**.\
 Esperado: **Perfil de consulta** e erro **HTTP 403**; nada é salvo.
 
-**15. Logout**\
+**16. Logout**\
 Toque em **Sair**, use o botão Voltar e reabra o app.\
 Esperado: continua na tela de login.
 
-**16. Arquivos continuam no servidor**\
+**17. Arquivos continuam no servidor**\
 Entre com a conta do passo 8 e abra **Cachorro-quente**.\
-Esperado: a foto e a ficha continuam lá.
-
-### Organização do projeto
-
-- `lib/main.dart` — entrada do app
-- `lib/staff/staff_app.dart` — login, sessão e logout
-- `lib/staff/staff_catalog.dart` e `staff_product.dart` — cardápio e envio de arquivos
-- `lib/staff/staff_api.dart` — comunicação com a API
-- `lib/staff/staff_notifications.dart` — notificação local
-- `lib/staff/staff_file.dart` — seleção de arquivos
-- `lib/staff/staff_rules.dart` — regras de validação, testadas sem tela
-- `test/` e `integration_test/` — testes
-- `cloudflare-api/` — servidor
-
-Não é preciso configurar nada para executar. Endereço, rotas da API e como rodar o servidor no computador estão em [docs/API.md](docs/API.md).
+Esperado: a foto e a ficha dos passos 13 e 14 continuam lá.

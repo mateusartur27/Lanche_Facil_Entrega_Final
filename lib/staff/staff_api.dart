@@ -88,15 +88,22 @@ class StaffApi {
   final Dio _dio;
 
   /// O mesmo formulário escolhe a rota de cadastro ou login. As duas emitem um token.
+  ///
+  /// No cadastro, [viewer] cria uma conta de consulta, que não envia arquivos.
   Future<({String token, StaffProfile profile})> signIn(
     String email,
     String password, {
     required bool signup,
+    bool viewer = false,
   }) async {
     final data = await _call(
       () => _dio.post<Map<String, dynamic>>(
         signup ? '/auth/cadastro' : '/auth/login',
-        data: {'email': email, 'senha': password},
+        data: {
+          'email': email,
+          'senha': password,
+          if (signup && viewer) 'perfil': 'consulta',
+        },
       ),
     );
     return (
@@ -149,7 +156,10 @@ class StaffApi {
     final data = await _call(
       () => _dio.post<Map<String, dynamic>>(
         _attachmentPath(productId, kind),
-        options: _bearer(token),
+        // O envio espera mais que as outras chamadas: 1 MiB demora em rede lenta.
+        options: _bearer(token)
+          ..sendTimeout = const Duration(seconds: 90)
+          ..receiveTimeout = const Duration(seconds: 90),
         // O Dio monta o multipart e define o separador entre as partes da requisição.
         data: FormData.fromMap({'arquivo': _chunkedFile(bytes, filename)}),
         onSendProgress: onProgress,

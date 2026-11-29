@@ -87,6 +87,17 @@ void main() {
     expect(notifications.shown, isEmpty);
   });
 
+  testWidgets('marcar "Conta de consulta" cadastra sem permissão de envio', (
+    tester,
+  ) async {
+    await openApp(tester, fakePicker('foto.png'));
+    await tapAndSettle(tester, find.text('Criar conta'));
+    await tapAndSettle(tester, find.byKey(const Key('viewer-account')));
+    await login(tester, 'novo@exemplo.test');
+
+    expect(find.text('Perfil de consulta'), findsOneWidget);
+  });
+
   testWidgets('HTTP 401 durante o upload volta para o login', (tester) async {
     await openApp(tester, fakePicker('foto.png'));
     await login(tester);

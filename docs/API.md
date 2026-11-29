@@ -7,7 +7,7 @@ As rotas protegidas exigem o cabeçalho `Authorization: Bearer <token>`. O token
 ## Rotas
 
 ### `POST /auth/cadastro`
-Envio: JSON `{email, senha}`. Resposta: `{token, email, perfil}`. Erros: 400, 409, 429.
+Envio: JSON `{email, senha}`, com `"perfil": "consulta"` opcional para criar uma conta que só visualiza (sem ele, a conta é de funcionário). Resposta: `{token, email, perfil}`. Erros: 400, 409, 429.
 
 ### `POST /auth/login`
 Envio: JSON `{email, senha}`. Resposta: `{token, email, perfil}`. Erros: 400, 401, 429.
@@ -44,10 +44,4 @@ Na raiz do projeto, para usar esse servidor no emulador:
 
 ```bash
 flutter run --dart-define=STAFF_API_URL=http://10.0.2.2:8787
-```
-
-Para criar o perfil de consulta local, cadastre a conta no app e rode em `cloudflare-api`:
-
-```bash
-npx --yes wrangler@4.54.0 d1 execute DB --local --command "UPDATE usuarios SET perfil = 'consulta' WHERE email = 'consulta@lanchefacil.test'"
 ```

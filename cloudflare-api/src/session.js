@@ -40,10 +40,12 @@ export async function createSession(request, env, signup) {
     const id = crypto.randomUUID();
     const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
     const hash = hex(await passwordHash(password, salt));
+    // Quem se cadastra pode pedir o perfil de consulta; sem esse pedido, a conta é de funcionário.
+    const profile = fields.perfil === 'consulta' ? 'consulta' : 'funcionario';
     user = await env.DB.prepare(
-      `INSERT INTO usuarios (id, email, sal, hash_senha)
-       VALUES (?, ?, ?, ?) ON CONFLICT(email) DO NOTHING RETURNING id, email, perfil`,
-    ).bind(id, email, salt, hash).first();
+      `INSERT INTO usuarios (id, email, sal, hash_senha, perfil)
+       VALUES (?, ?, ?, ?, ?) ON CONFLICT(email) DO NOTHING RETURNING id, email, perfil`,
+    ).bind(id, email, salt, hash, profile).first();
     if (!user) throw new ApiError(409, 'Este e-mail já está cadastrado. Use a opção Entrar.');
   } else {
     // O login consulta a conta no banco e compara o hash calculado com o armazenado.

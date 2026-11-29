@@ -61,18 +61,21 @@ assert.deepEqual(products.find((item) => item.id === 'cachorro-quente').anexos.f
 assert.deepEqual(Buffer.from(await (await request(product + '/foto', 200, { token })).arrayBuffer()), png);
 assert.deepEqual(Buffer.from(await (await request(product + '/ficha', 200, { token })).arrayBuffer()), pdf);
 
-// Usa o perfil de consulta para confirmar o 403 no upload e o isolamento dos anexos.
-if (process.env.STAFF_API_URL == null || process.env.TEST_VIEWER_PASSWORD) {
-  const viewer = await (await request('/auth/login', 200, {
-    method: 'POST',
-    body: { email: 'consulta@lanchefacil.test', senha: process.env.TEST_VIEWER_PASSWORD ?? 'ConsultaFANS2026!' },
-  })).json();
-  assert.equal(viewer.perfil, 'consulta');
-  await request('/produtos', 200, { token: viewer.token });
-  await request(product + '/foto', 403, { method: 'POST', token: viewer.token, body: photo });
-  await request(product + '/foto', 404, { token: viewer.token });
-  await request('/auth/logout', 200, { method: 'POST', token: viewer.token });
-}
+// Cria uma conta de consulta para confirmar o 403 no upload e o isolamento dos anexos.
+const viewer = await (await request('/auth/cadastro', 200, {
+  method: 'POST', body: { email: `consulta-${randomUUID()}@exemplo.test`, senha, perfil: 'consulta' },
+})).json();
+assert.equal(viewer.perfil, 'consulta');
+await request('/produtos', 200, { token: viewer.token });
+await request(product + '/foto', 403, { method: 'POST', token: viewer.token, body: photo });
+await request(product + '/foto', 404, { token: viewer.token });
+await request('/auth/logout', 200, { method: 'POST', token: viewer.token });
+
+// Exatamente 1 MiB é aceito e volta igual no download; 1 byte a mais já foi recusado acima.
+const exact = await readFile(new URL('../docs/arquivos-teste/foto-exatamente-1mib.png', import.meta.url));
+assert.equal(exact.length, 1024 * 1024);
+await request(product + '/foto', 200, { method: 'POST', token, body: multipart(exact, 'foto-exatamente-1mib.png') });
+assert.deepEqual(Buffer.from(await (await request(product + '/foto', 200, { token })).arrayBuffer()), exact);
 
 // Testa a revogação do token e confirma que uma nova sessão recupera o arquivo salvo.
 await request('/auth/logout', 200, { method: 'POST', token });

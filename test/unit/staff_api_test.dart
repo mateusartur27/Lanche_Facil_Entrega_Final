@@ -46,6 +46,17 @@ void main() {
     expect(api.signIn(testEmail, 'senha-errada', signup: false), apiError(401));
   });
 
+  test('cadastro de consulta cria uma conta sem permissão de envio', () async {
+    final result = await api.signIn(
+      'novo@exemplo.test',
+      testPassword,
+      signup: true,
+      viewer: true,
+    );
+    expect(result.profile.canUpload, isFalse);
+    expect(server.requests.single.bodyText, contains('"perfil":"consulta"'));
+  });
+
   test('rotas protegidas levam Authorization: Bearer', () async {
     final token = await login();
     await api.catalog(token);
