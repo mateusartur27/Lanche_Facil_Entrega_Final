@@ -151,9 +151,7 @@ class StaffApi {
         _attachmentPath(productId, kind),
         options: _bearer(token),
         // O Dio monta o multipart e define o separador entre as partes da requisição.
-        data: FormData.fromMap({
-          'arquivo': MultipartFile.fromBytes(bytes, filename: filename),
-        }),
+        data: FormData.fromMap({'arquivo': _chunkedFile(bytes, filename)}),
         onSendProgress: onProgress,
       ),
     );
@@ -211,4 +209,22 @@ class StaffApi {
       throw StaffApiError(status, httpErrorMessage(status));
     }
   }
+}
+
+// Entrega o arquivo ao Dio em blocos de 16 KiB. O progresso é informado a cada
+// bloco; com o arquivo inteiro de uma vez, o percentual saltaria de 0 a 100.
+MultipartFile _chunkedFile(Uint8List bytes, String filename) {
+  const size = 16 * 1024;
+  return MultipartFile.fromStream(
+    () => Stream.fromIterable([
+      for (var start = 0; start < bytes.length; start += size)
+        Uint8List.sublistView(
+          bytes,
+          start,
+          start + size < bytes.length ? start + size : bytes.length,
+        ),
+    ]),
+    bytes.length,
+    filename: filename,
+  );
 }

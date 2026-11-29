@@ -74,6 +74,23 @@ void main() {
     },
   );
 
+  test('o progresso avança por etapas em um arquivo grande', () async {
+    final progress = <double>[];
+    await api.upload(
+      await login(),
+      'salgado',
+      AttachmentKind.photo,
+      'foto.png',
+      Uint8List(200 * 1024),
+      (sent, total) => progress.add(uploadFraction(sent, total)),
+    );
+
+    // Há valores intermediários, em ordem crescente, e o último é 100%.
+    expect(progress.where((p) => p > 0.1 && p < 0.9), isNotEmpty);
+    expect(progress, orderedEquals([...progress]..sort()));
+    expect(progress.last, 1);
+  });
+
   test('perfil de consulta recebe HTTP 403 no upload', () async {
     expect(send(await login(viewerEmail)), apiError(403));
   });
