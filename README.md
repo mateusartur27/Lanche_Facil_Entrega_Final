@@ -8,7 +8,8 @@ Aplicativo Flutter da disciplina de Desenvolvimento de Aplicações Móveis e Di
 2. [Tecnologias e recursos](#2-tecnologias-e-recursos)
 3. [Fluxo esperado da aplicação](#3-fluxo-esperado-da-aplicação)
 4. [Como gerar o APK](#4-como-gerar-o-apk)
-5. [Testes e informações adicionais](#5-testes-e-informações-adicionais)
+5. [Testes de software e documentação técnica](#5-testes-de-software-e-documentação-técnica)
+6. [Informações adicionais](#6-informações-adicionais)
 
 ## 1. Requisitos funcionais
 
@@ -74,7 +75,54 @@ O APK é criado em `build/app/outputs/flutter-apk/app-release.apk`.
 
 O APK é assinado com a chave de depuração. Se já houver uma versão assinada com outra chave, desinstale antes.
 
-## 5. Testes e informações adicionais
+## 5. Testes de software e documentação técnica
+
+Entregas da atividade prática da apostila **Testes de Software e Documentação Técnica**.
+
+### Etapa 1: testes unitários
+
+| Pedido | Como cumprimos | Código |
+|---|---|---|
+| ✅ Identificar uma regra de negócio executável sem interface | Validação do arquivo antes do envio (tamanho, formato e nome), além de e-mail, senha e progresso | [Regras](lib/staff/staff_rules.dart#L50-L69) |
+| ✅ Organizar a regra em função ou classe testável | Funções puras em um arquivo separado das telas | [staff_rules.dart](lib/staff/staff_rules.dart) |
+| ✅ Cenário válido | PNG, JPG, JPEG e PDF no tipo correto são aceitos | [Teste](test/unit/staff_rules_test.dart#L13-L18) |
+| ✅ Cenário de limite | Exatamente 1 MiB passa e 1 byte a mais não; nome com 160 e 161 caracteres | [Teste](test/unit/staff_rules_test.dart#L20-L29) |
+| ✅ Cenário inválido | Arquivo vazio e formato não aceito são recusados | [Teste](test/unit/staff_rules_test.dart#L31-L40) |
+| ✅ Executar `flutter test` e corrigir falhas | Todos os testes passam; também há testes da API e das telas | [test](test) |
+
+### Etapa 2: teste de integração
+
+| Pedido | Como cumprimos | Código |
+|---|---|---|
+| ✅ Escolher um fluxo importante | Login, envio de arquivo, notificação, sessão guardada e logout | [app_test.dart](integration_test/app_test.dart#L21-L81) |
+| ✅ Executar as principais ações do fluxo | Preenche o login, escolhe o produto e o arquivo, envia, reabre e sai | [Ações](integration_test/app_test.dart#L54-L78) |
+| ✅ Verificar resultado visível ou mudança de estado | Confere mensagens na tela, token guardado e removido, requisição e notificação | [Verificações](integration_test/app_test.dart#L61-L80) |
+| ✅ Executar em emulador ou dispositivo | Executado em emulador Android | Comando abaixo |
+
+O teste usa um [servidor controlado](test/support/fake_staff_server.dart), para não depender de uma API externa, como a apostila recomenda.
+
+### Etapa 3: documentação técnica
+
+| Pedido | Como cumprimos | Onde |
+|---|---|---|
+| ✅ `README.md` na raiz do projeto | Este arquivo | [README.md](README.md) |
+| ✅ Objetivo e funcionalidades | Apresentação no topo e lista de funcionalidades | [Funcionalidades](#funcionalidades) |
+| ✅ Tecnologias, dependências e como executar | Tabela de tecnologias e instruções | [Item 2](#2-tecnologias-e-recursos) · [Como executar](#como-executar) · [pubspec.yaml](pubspec.yaml) |
+| ✅ Como executar os testes unitários e de integração | Comandos abaixo e roteiro completo | [Roteiro](#roteiro-de-testes) |
+| ✅ Organização das pastas e principais serviços | Lista de pastas e arquivos | [Organização](#organização-do-projeto) |
+| ✅ Comentários `///` e `dart doc` | Classes e métodos principais comentados | [Exemplo](lib/staff/staff_rules.dart#L50-L69) · `dart doc` |
+| ✅ Documentação da API | Endereço, rotas, envio, respostas, erros e autenticação | [docs/API.md](docs/API.md) |
+
+### Como executar os testes
+
+```bash
+flutter test
+flutter test integration_test/app_test.dart
+```
+
+O primeiro roda sem aparelho. O segundo precisa de um emulador aberto ou celular conectado.
+
+## 6. Informações adicionais
 
 ### Funcionalidades
 
@@ -96,12 +144,6 @@ flutter run
 ```
 
 No app, toque em **Criar conta** e use um e-mail inventado e uma senha de 8 caracteres ou mais. É preciso ter internet.
-
-### Atividade de testes e documentação
-
-- ✅ **Etapa 1 — Testes unitários** das regras do app, com casos válidos, de limite e inválidos: [test/unit](test/unit). Passo 2 do roteiro.
-- ✅ **Etapa 2 — Teste de integração** do fluxo login → upload → notificação → logout: [app_test.dart](integration_test/app_test.dart). Passo 3.
-- ✅ **Etapa 3 — Documentação técnica:** este README, a [documentação da API](docs/API.md) e os comentários `///` no código. Passo 4.
 
 ### Roteiro de testes
 

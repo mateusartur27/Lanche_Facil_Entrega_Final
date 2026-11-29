@@ -86,7 +86,7 @@ class StaffApi {
 
   final Dio _dio;
 
-  // O mesmo formulário escolhe a rota de cadastro ou login. As duas emitem um token.
+  /// O mesmo formulário escolhe a rota de cadastro ou login. As duas emitem um token.
   Future<({String token, StaffProfile profile})> signIn(
     String email,
     String password, {
@@ -135,7 +135,7 @@ class StaffApi {
         .toList();
   }
 
-  // Envia os bytes no campo multipart 'arquivo'. O Dio informa quantos bytes foram transmitidos.
+  /// Envia os bytes no campo multipart 'arquivo'. O Dio informa quantos bytes foram transmitidos.
   Future<Attachment> upload(
     String token,
     String productId,

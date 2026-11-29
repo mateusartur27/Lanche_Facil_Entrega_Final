@@ -20,7 +20,7 @@ class StaffNotifications {
     );
   }
 
-  // Solicita a permissão de notificações pelo sistema quando a plataforma é Android.
+  /// Solicita a permissão de notificações pelo sistema quando a plataforma é Android.
   Future<bool> requestPermission() async {
     if (!supported) return false;
     try {
@@ -37,7 +37,7 @@ class StaffNotifications {
     }
   }
 
-  // Publica o aviso local após o upload confirmado, se as notificações estiverem habilitadas.
+  /// Publica o aviso local após o upload confirmado, se as notificações estiverem habilitadas.
   Future<bool> showSuccess(String product, String attachment) async {
     if (!supported) return false;
     try {
