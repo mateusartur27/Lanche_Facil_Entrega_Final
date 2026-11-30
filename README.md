@@ -152,7 +152,7 @@ flutter pub get
 flutter run
 ```
 
-Para instalar as dependências e gerar o APK, veja o item 4. O app já vem apontado para a API publicada, então não é preciso configurar nada.
+O app já vem apontado para a API publicada, então não é preciso configurar nada.
 
 ### Endereço da API e execução local
 
@@ -196,6 +196,8 @@ Não há conta pronta nem confirmação por e-mail: cada pessoa cria a sua no pr
 - `lib/config/theme.dart` e `lib/models/` — tema visual e modelo de produto
 - `docs/` — [TESTES.md](docs/TESTES.md), [API.md](docs/API.md), evidências e arquivos para o teste do limite
 - `cloudflare-api/` — servidor
+- `assets/` — ícone e imagem do app
+- `android/` e `web/` — configuração de cada plataforma
 
 ## 7. Roteiro de testes
 
