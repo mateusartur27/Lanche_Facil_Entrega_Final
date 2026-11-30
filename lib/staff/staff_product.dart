@@ -19,11 +19,22 @@ class StaffProduct extends StatefulWidget {
     required this.pickFile,
   });
 
+  /// Cliente da API.
   final StaffApi api;
+
+  /// Token enviado nas requisições protegidas.
   final String token;
+
+  /// Produto aberto, com os anexos atuais.
   final CatalogEntry entry;
+
+  /// `false` para a conta de consulta, que recebe 403 ao enviar.
   final bool canUpload;
+
+  /// Serviço de notificação local.
   final StaffNotifications notifications;
+
+  /// Seletor de arquivos do aparelho.
   final DocumentPicker pickFile;
 
   @override

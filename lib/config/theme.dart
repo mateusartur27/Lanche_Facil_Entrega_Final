@@ -3,8 +3,13 @@ import 'package:flutter/material.dart';
 /// Mantém as identidades clara e escura em um único lugar para todas as telas.
 class AppTheme {
   // Cores da marca: azul nos destaques, verde nas ações e azul-escuro nos textos.
+  /// Azul da marca, usado nos destaques.
   static const Color blue = Color(0xFF0079BF);
+
+  /// Verde das ações principais.
   static const Color green = Color(0xFF5AAC44);
+
+  /// Azul-escuro dos textos.
   static const Color darkBlue = Color(0xFF172B4D);
 
   /// Cria o tema claro inspirado nas cores do frontend Kanban do ME-PAGA.

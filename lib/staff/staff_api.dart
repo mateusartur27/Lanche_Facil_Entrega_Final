@@ -33,7 +33,10 @@ class CatalogEntry {
               Attachment.fromJson(field.value as Map<String, dynamic>),
       };
 
+  /// Dados do produto exibidos no cardápio.
   final Product product;
+
+  /// Anexos já enviados por esta conta, por tipo.
   final Map<AttachmentKind, Attachment> attachments;
 }
 
@@ -44,6 +47,7 @@ class StaffProfile {
     : email = json['email'] as String,
       canUpload = json['perfil'] == 'funcionario';
 
+  /// E-mail da conta conectada.
   final String email;
 
   /// `true` para o perfil `funcionario`; `consulta` só visualiza.
@@ -52,9 +56,13 @@ class StaffProfile {
 
 /// Falha de uma chamada à API, com o código HTTP quando houve resposta.
 class StaffApiError implements Exception {
+  /// Cria o erro com o status HTTP (ou `null`) e a mensagem para a tela.
   const StaffApiError(this.status, this.message);
 
+  /// Código HTTP; `null` quando não houve resposta.
   final int? status;
+
+  /// Mensagem pronta para mostrar à pessoa.
   final String message;
 
   @override

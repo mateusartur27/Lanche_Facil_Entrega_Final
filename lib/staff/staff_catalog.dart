@@ -19,12 +19,25 @@ class StaffCatalog extends StatefulWidget {
     required this.onExpired,
   });
 
+  /// Cliente da API.
   final StaffApi api;
+
+  /// Token enviado nas requisições protegidas.
   final String token;
+
+  /// Conta conectada e sua permissão de envio.
   final StaffProfile profile;
+
+  /// Serviço de notificação, repassado à tela do produto.
   final StaffNotifications notifications;
+
+  /// Seletor de arquivos, repassado à tela do produto.
   final DocumentPicker pickFile;
+
+  /// Chamado ao tocar em Sair.
   final Future<void> Function() onLogout;
+
+  /// Chamado quando a API responde 401.
   final Future<void> Function() onExpired;
 
   @override
