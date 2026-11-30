@@ -11,9 +11,9 @@ Siga os passos na ordem. Eles testam o que o enunciado pede. Voltar ao [README](
 
 | Arquivo | Tamanho | O app deve |
 |---|---|---|
-| `foto-exatamente-1mib.png` | 1.048.576 bytes | aceitar |
-| `ficha-exatamente-1mib.pdf` | 1.048.576 bytes | aceitar |
-| `foto-1mib-mais-1-byte.png` | 1.048.577 bytes | recusar |
+| [`foto-exatamente-1mib.png`](arquivos-teste/foto-exatamente-1mib.png) | 1.048.576 bytes | aceitar |
+| [`ficha-exatamente-1mib.pdf`](arquivos-teste/ficha-exatamente-1mib.pdf) | 1.048.576 bytes | aceitar |
+| [`foto-1mib-mais-1-byte.png`](arquivos-teste/foto-1mib-mais-1-byte.png) | 1.048.577 bytes | recusar |
 
 ## Parte 1 — No terminal
 
@@ -98,11 +98,11 @@ Abra **Cachorro-quente**, toque em **Ativar notificações** e permita.\
 Esperado: **Notificações ativadas.**
 
 **11. Validação**\
-Veja o botão **Enviar** antes de escolher um arquivo. Depois escolha `foto-1mib-mais-1-byte.png`.\
+Veja o botão **Enviar** antes de escolher um arquivo. Depois escolha [`foto-1mib-mais-1-byte.png`](arquivos-teste/foto-1mib-mais-1-byte.png).\
 Esperado: o botão fica desabilitado; o app avisa do limite e continua bloqueando o envio.
 
 **12. Arquivo com exatamente 1 MiB**\
-Em **Foto do produto**, escolha `foto-exatamente-1mib.png` e toque em **Enviar**. Em **Ficha técnica**, faça o mesmo com `ficha-exatamente-1mib.pdf`.\
+Em **Foto do produto**, escolha [`foto-exatamente-1mib.png`](arquivos-teste/foto-exatamente-1mib.png) e toque em **Enviar**. Em **Ficha técnica**, faça o mesmo com [`ficha-exatamente-1mib.pdf`](arquivos-teste/ficha-exatamente-1mib.pdf).\
 Esperado: os dois são aceitos, com **Arquivo salvo no servidor.** e a notificação.
 
 **13. Enviar uma foto**\

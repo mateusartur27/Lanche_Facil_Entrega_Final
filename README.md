@@ -113,6 +113,8 @@ flutter test integration_test/app_test.dart
 
 O teste de integração contra a API local está [explicado aqui](docs/TESTES.md#3-como-executar).
 
+Arquivos prontos para testar o limite no aparelho: [`foto-exatamente-1mib.png`](docs/arquivos-teste/foto-exatamente-1mib.png) e [`ficha-exatamente-1mib.pdf`](docs/arquivos-teste/ficha-exatamente-1mib.pdf) (aceitos) e [`foto-1mib-mais-1-byte.png`](docs/arquivos-teste/foto-1mib-mais-1-byte.png) (recusado).
+
 ## Organização do projeto
 
 Cada nome abre o trecho comentado.
