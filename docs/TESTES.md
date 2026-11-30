@@ -1,6 +1,6 @@
 # Documentação de testes — Lanche Fácil
 
-Os requisitos citados (01 a 13) são os do [README](../README.md#1-requisitos-funcionais).
+Os requisitos citados (01 a 13) são os do [enunciado](REQUISITOS.md#1-requisitos-funcionais).
 
 1. [Estratégia](#1-estratégia)
 2. [Ambiente](#2-ambiente)
