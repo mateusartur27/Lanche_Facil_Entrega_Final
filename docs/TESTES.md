@@ -146,17 +146,19 @@ Onde: `feitas no emulador e com test/staff_api_smoke.mjs`
 | CT38 | 05, 11 | Manual | Conta de consulta envia arquivo | HTTP 403 | HTTP 403 | ✅ Passou |
 | CT39 | 03 | Manual | Fechar o app e abrir de novo | Entra sem pedir senha | Conforme esperado | ✅ Passou |
 | CT40 | 09 | Manual | Baixar o PDF enviado | Arquivo idêntico ao enviado | Idêntico | ✅ Passou |
-| CT41 | 02 a 05, 08, 09, 11, 13 | API real | Roteiro automático contra a API publicada, com 1 MiB exato | Todos os status esperados e bytes iguais | Conforme esperado | ✅ Passou |
+| CT41 | 05 | Manual | Conta de consulta abre um produto com foto enviada por outra conta | A foto aparece | Apareceu | ✅ Passou |
+| CT42 | 05 | API real | Conta nova pede um envio antigo, anterior ao compartilhamento | Não aparece (HTTP 404) | HTTP 404 | ✅ Passou |
+| CT43 | 02 a 05, 08, 09, 11, 13 | API real | Roteiro automático contra a API publicada, com 1 MiB exato | Todos os status esperados e bytes iguais | Conforme esperado | ✅ Passou |
 
 ## 5. Evidências
 
-Saída do terminal em 29/11/2026.
+Saída do terminal em 30/11/2026.
 
 ### `flutter analyze`
 
 ```text
 Analyzing Lanche_Facil_Entrega_Final...
-No issues found! (ran in 13.3s)
+No issues found! (ran in 10.2s)
 ```
 
 ### `flutter test`
@@ -170,42 +172,42 @@ No issues found! (ran in 13.3s)
 00:00 +5: test/unit/staff_api_test.dart: o progresso avança por etapas em um arquivo grande
 00:00 +6: test/unit/staff_api_test.dart: perfil de consulta recebe HTTP 403 no upload
 00:00 +7: test/unit/staff_api_test.dart: logout revoga o token: o uso seguinte recebe 401
-00:01 +8: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário válido: PNG, JPG, JPEG e PDF no tipo correto
-00:01 +9: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário válido: PDF de 1 MB (1.000.000 bytes)
-00:01 +10: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário de limite: exatamente 1 MiB passa e 1 byte a mais não
-00:01 +11: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário de limite: nome com 160 e 161 caracteres
-00:01 +12: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário inválido: arquivo vazio
-00:01 +13: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário inválido: formato não aceito ou no tipo errado
-00:01 +14: test/unit/staff_rules_test.dart: Validação do login cenário válido: e-mail completo e senha com 8 caracteres ou mais
-00:01 +15: test/unit/staff_rules_test.dart: Validação do login cenário de limite: senha com 7, 8, 128 e 129 caracteres
-00:01 +16: test/unit/staff_rules_test.dart: Validação do login cenário inválido: e-mail incompleto, vazio ou ausente
-00:01 +17: test/unit/staff_rules_test.dart: Mensagens para os códigos HTTP cenário válido: 401 e 403 têm mensagens próprias
-00:01 +18: test/unit/staff_rules_test.dart: Mensagens para os códigos HTTP cenário de limite: 500 é erro do servidor e 499 não
-00:01 +19: test/unit/staff_rules_test.dart: Mensagens para os códigos HTTP cenário inválido: sem resposta ou código desconhecido
-00:01 +20: test/unit/staff_rules_test.dart: Progresso e tamanho exibidos o progresso fica entre 0 e 1
-00:01 +21: test/unit/staff_rules_test.dart: Progresso e tamanho exibidos formata bytes e KiB
-00:05 +22: test/widget/staff_app_test.dart: campos inválidos não geram requisição
-00:06 +23: test/widget/staff_app_test.dart: arquivo acima do limite mantém o envio bloqueado
-00:06 +24: test/widget/staff_app_test.dart: perfil de consulta vê o HTTP 403 e não gera notificação
-00:07 +25: test/widget/staff_app_test.dart: marcar "Conta de consulta" cadastra sem permissão de envio
-00:07 +26: test/widget/staff_app_test.dart: HTTP 401 durante o upload volta para o login
-00:07 +27: All tests passed!
+00:00 +8: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário válido: PNG, JPG, JPEG e PDF no tipo correto
+00:00 +9: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário válido: PDF de 1 MB (1.000.000 bytes)
+00:00 +10: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário de limite: exatamente 1 MiB passa e 1 byte a mais não
+00:00 +11: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário de limite: nome com 160 e 161 caracteres
+00:00 +12: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário inválido: arquivo vazio
+00:00 +13: test/unit/staff_rules_test.dart: Validação do arquivo antes do envio cenário inválido: formato não aceito ou no tipo errado
+00:00 +14: test/unit/staff_rules_test.dart: Validação do login cenário válido: e-mail completo e senha com 8 caracteres ou mais
+00:00 +15: test/unit/staff_rules_test.dart: Validação do login cenário de limite: senha com 7, 8, 128 e 129 caracteres
+00:00 +16: test/unit/staff_rules_test.dart: Validação do login cenário inválido: e-mail incompleto, vazio ou ausente
+00:00 +17: test/unit/staff_rules_test.dart: Mensagens para os códigos HTTP cenário válido: 401 e 403 têm mensagens próprias
+00:00 +18: test/unit/staff_rules_test.dart: Mensagens para os códigos HTTP cenário de limite: 500 é erro do servidor e 499 não
+00:00 +19: test/unit/staff_rules_test.dart: Mensagens para os códigos HTTP cenário inválido: sem resposta ou código desconhecido
+00:00 +20: test/unit/staff_rules_test.dart: Progresso e tamanho exibidos o progresso fica entre 0 e 1
+00:00 +21: test/unit/staff_rules_test.dart: Progresso e tamanho exibidos formata bytes e KiB
+00:01 +22: test/widget/staff_app_test.dart: campos inválidos não geram requisição
+00:02 +23: test/widget/staff_app_test.dart: arquivo acima do limite mantém o envio bloqueado
+00:02 +24: test/widget/staff_app_test.dart: perfil de consulta vê o HTTP 403 e não gera notificação
+00:03 +25: test/widget/staff_app_test.dart: marcar "Conta de consulta" cadastra sem permissão de envio
+00:03 +26: test/widget/staff_app_test.dart: HTTP 401 durante o upload volta para o login
+00:03 +27: All tests passed!
 ```
 
 ### `flutter test integration_test/app_test.dart`
 
 ```text
 00:00 +0: login, upload com notificação, sessão guardada e logout
-00:08 +1: senha incorreta mostra HTTP 401 e não abre a área restrita
-00:09 +2: usuário sem permissão recebe HTTP 403 no envio
-00:14 +3: All tests passed!
+00:09 +1: senha incorreta mostra HTTP 401 e não abre a área restrita
+00:11 +2: usuário sem permissão recebe HTTP 403 no envio
+00:15 +3: All tests passed!
 ```
 
 ### `flutter test integration_test/api_local_test.dart` (API local)
 
 ```text
 00:00 +0: API local: cadastro, envio, logout, 401 e 403
-00:17 +1: All tests passed!
+00:18 +1: All tests passed!
 ```
 
 ### Telas do app
@@ -214,7 +216,7 @@ No issues found! (ran in 13.3s)
 <figure><img src="evidencias/exato.png" width="250" alt="Arquivo de exatamente 1 MiB aceito"><figcaption>Arquivo de exatamente 1 MiB aceito</figcaption></figure>
 <figure><img src="evidencias/acima.png" width="250" alt="1 byte acima do limite: bloqueado"><figcaption>1 byte acima do limite: bloqueado</figcaption></figure>
 <figure><img src="evidencias/notificacao.png" width="250" alt="Notificação de envio concluído"><figcaption>Notificação de envio concluído</figcaption></figure>
-<figure><img src="evidencias/consulta-403.png" width="250" alt="Conta de consulta: HTTP 403"><figcaption>Conta de consulta: HTTP 403</figcaption></figure>
+<figure><img src="evidencias/consulta-403.png" width="250" alt="Consulta vê a foto de outra conta e recebe HTTP 403 ao enviar"><figcaption>Consulta vê a foto de outra conta e recebe HTTP 403 ao enviar</figcaption></figure>
 
 ## 6. Resultados e limitações
 

@@ -14,7 +14,7 @@ Aplicativo Flutter que se comunica com uma API REST real, com autenticação por
 - Continuar conectado ao fechar e abrir o app. Código: [sessão guardada](lib/staff/staff_app.dart#L53-L83)
 - Consultar os produtos do cardápio. Código: [tela](lib/staff/staff_catalog.dart#L58-L77) · [requisição](lib/staff/staff_api.dart#L144-L153) · [servidor](cloudflare-api/src/catalog.js#L11-L26)
 - Enviar a foto (PNG ou JPG) e a ficha técnica (PDF) de um produto, com até 1 MiB (1.048.576 bytes, inclusive). Código: [validação](lib/staff/staff_rules.dart#L50-L69) · [tela](lib/staff/staff_product.dart#L142-L187) · [requisição](lib/staff/staff_api.dart#L155-L177) · [servidor](cloudflare-api/src/catalog.js#L28-L69)
-- Ver a foto enviada e baixar a ficha técnica. Código: [foto](lib/staff/staff_product.dart#L91-L106) · [ficha](lib/staff/staff_product.dart#L189-L217) · [requisição](lib/staff/staff_api.dart#L179-L192)
+- Ver a foto e baixar a ficha técnica de cada produto, inclusive as enviadas por outras contas (vale o envio mais recente). Código: [foto](lib/staff/staff_product.dart#L91-L106) · [ficha](lib/staff/staff_product.dart#L189-L217) · [requisição](lib/staff/staff_api.dart#L179-L192)
 - Receber uma notificação quando o envio termina. Código: [notificação](lib/staff/staff_notifications.dart#L40-L71)
 - Dois perfis, escolhidos no cadastro: **funcionário** envia arquivos; **consulta** apenas visualiza. Código: [cadastro](lib/staff/staff_app.dart#L336-L350) · [permissão no servidor](cloudflare-api/src/catalog.js#L29-L32)
 

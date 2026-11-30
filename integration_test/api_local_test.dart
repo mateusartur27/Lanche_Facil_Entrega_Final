@@ -103,6 +103,8 @@ void main() {
     await fill('consulta-$run@exemplo.test', password);
     await tap('submit-login');
     await waitFor(find.text('Perfil de consulta'));
+    // Vê a foto enviada pela conta de funcionário.
+    await waitFor(find.textContaining('· Foto'));
     await sendPhoto();
     await waitFor(find.textContaining('HTTP 403 ·'));
     expect(notifications.shown, hasLength(1));

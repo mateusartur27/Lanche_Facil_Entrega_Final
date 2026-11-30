@@ -8,11 +8,12 @@ const formats = {
   pdf: { mime: 'application/pdf', kind: 'ficha', signature: [37, 80, 68, 70, 45] },
 };
 
-// Lista os produtos e inclui apenas os metadados dos anexos da conta autenticada.
+// Anexo exibido: o mais recente entre os compartilhados e os da própria conta.
 export async function catalog(db, user) {
   const { results } = await db.prepare(
     `SELECT p.json, a.tipo, a.nome, a.tamanho
-     FROM produtos p LEFT JOIN anexos a ON a.produto_id = p.id AND a.usuario_id = ?
+     FROM produtos p LEFT JOIN anexos a ON a.produto_id = p.id
+       AND a.rowid IN (SELECT MAX(rowid) FROM anexos WHERE compartilhado = 1 OR usuario_id = ? GROUP BY produto_id, tipo)
      ORDER BY json_extract(p.json, '$.nome'), a.tipo`,
   ).bind(user.id).all();
 
@@ -57,23 +58,22 @@ export async function upload(request, db, user, productId, kind) {
     throw new ApiError(415, 'O conteúdo do arquivo não corresponde ao formato informado.');
   }
 
-  // Mantém uma foto e uma ficha por produto e conta. Um novo envio substitui o anterior do mesmo tipo.
+  // O envio mais recente vale para todos: o REPLACE grava uma linha nova, com rowid maior.
   await db.prepare(
-    `INSERT INTO anexos (usuario_id, produto_id, tipo, nome, mime, tamanho, dados)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(usuario_id, produto_id, tipo) DO UPDATE SET
-       nome = excluded.nome, mime = excluded.mime, tamanho = excluded.tamanho, dados = excluded.dados`,
+    `INSERT OR REPLACE INTO anexos
+       (usuario_id, produto_id, tipo, nome, mime, tamanho, dados, compartilhado)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
   ).bind(user.id, productId, kind, name, format.mime, file.size, bytes.buffer).run();
   // O HTTP 200 só é retornado depois que o D1 confirma a gravação do arquivo.
   return json({ nome: name, tamanho: file.size });
 }
 
-// Busca os bytes pelo produto, tipo de anexo e conta autenticada.
+// Busca os bytes do anexo mais recente do produto e do tipo pedido.
 export async function download(db, user, productId, kind) {
   const attachment = await db.prepare(
-    'SELECT dados, mime FROM anexos WHERE usuario_id = ? AND produto_id = ? AND tipo = ?',
-  ).bind(user.id, productId, kind).first();
-  if (!attachment) throw new ApiError(404, 'Nenhum arquivo foi enviado nesta conta para este produto.');
+    'SELECT dados, mime FROM anexos WHERE produto_id = ? AND tipo = ? AND (compartilhado = 1 OR usuario_id = ?) ORDER BY rowid DESC LIMIT 1',
+  ).bind(productId, kind, user.id).first();
+  if (!attachment) throw new ApiError(404, 'Nenhum arquivo foi enviado para este produto.');
 
   return new Response(new Uint8Array(attachment.dados), {
     headers: { ...headers, 'Content-Type': attachment.mime, 'Content-Disposition': 'attachment' },

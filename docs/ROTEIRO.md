@@ -114,7 +114,7 @@ Selecione **Ficha técnica**, envie o seu PDF e toque no ícone de baixar.\
 Esperado: a ficha aparece pelo nome, o PDF baixado é o mesmo e chega outra notificação.
 
 **15. Conta de consulta (sem permissão)**\
-Toque em **Sair** e em **Criar conta**. Use outro e-mail inventado, **marque a caixa Conta de consulta** e toque em **Cadastrar e entrar**. Abra um produto, escolha um arquivo e toque em **Enviar**.\
+Toque em **Sair** e em **Criar conta**. Use outro e-mail inventado, **marque a caixa Conta de consulta** e toque em **Cadastrar e entrar**. Abra **Cachorro-quente**: a foto e a ficha enviadas pela outra conta aparecem. Escolha um arquivo e toque em **Enviar**.\
 Esperado: **Perfil de consulta** e erro **HTTP 403**; nada é salvo.
 
 **16. Logout**\

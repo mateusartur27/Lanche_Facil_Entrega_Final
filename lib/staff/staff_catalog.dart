@@ -5,7 +5,7 @@ import 'staff_file.dart';
 import 'staff_notifications.dart';
 import 'staff_product.dart';
 
-/// Área protegida: lista os produtos da conta autenticada.
+/// Área protegida: lista os produtos do cardápio.
 class StaffCatalog extends StatefulWidget {
   /// Só é construída depois que a API aceita a sessão.
   const StaffCatalog({

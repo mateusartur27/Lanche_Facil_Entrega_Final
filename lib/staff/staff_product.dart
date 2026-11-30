@@ -186,7 +186,7 @@ class _StaffProductState extends State<StaffProduct> {
     }
   }
 
-  // Baixa a ficha da conta autenticada e entrega os bytes ao seletor para salvar.
+  // Baixa a ficha atual do produto e entrega os bytes ao seletor para salvar.
   Future<void> _saveSheet(Attachment sheet) async {
     setState(() {
       _downloading = true;

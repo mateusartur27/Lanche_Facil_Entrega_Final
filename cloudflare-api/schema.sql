@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS sessoes (
 );
 CREATE INDEX IF NOT EXISTS sessoes_usuario ON sessoes (usuario_id, expira_em);
 
--- A chave composta separa os arquivos por conta, produto e tipo.
+-- Uma linha por conta, produto e tipo. compartilhado = 1 aparece para todas as contas.
+-- Os envios antigos, de quando cada conta via só os seus, ficam com 0.
 CREATE TABLE IF NOT EXISTS anexos (
   usuario_id TEXT NOT NULL REFERENCES usuarios(id),
   produto_id TEXT NOT NULL REFERENCES produtos(id),
@@ -30,6 +31,7 @@ CREATE TABLE IF NOT EXISTS anexos (
   mime TEXT NOT NULL,
   tamanho INTEGER NOT NULL,
   dados BLOB NOT NULL,
+  compartilhado INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (usuario_id, produto_id, tipo)
 );
 

@@ -6,7 +6,7 @@ const api = process.env.STAFF_API_URL ?? 'https://lanche-facil-etapa3.mateus2002
 // Cria credenciais fictícias novas em cada execução para testar o cadastro real.
 const email = `teste-${randomUUID()}@exemplo.test`;
 const senha = `Teste-${randomUUID()}`;
-const product = '/produtos/cachorro-quente/anexos';
+const product = '/produtos/trident/anexos';
 
 function multipart(bytes, name) {
   const form = new FormData();
@@ -57,18 +57,18 @@ await request(product + '/ficha', 200, { method: 'POST', token, body: multipart(
 
 // Confere os metadados e compara os bytes baixados com os mesmos bytes enviados.
 const products = await (await request('/produtos', 200, { token })).json();
-assert.deepEqual(products.find((item) => item.id === 'cachorro-quente').anexos.foto, uploaded);
+assert.deepEqual(products.find((item) => item.id === 'trident').anexos.foto, uploaded);
 assert.deepEqual(Buffer.from(await (await request(product + '/foto', 200, { token })).arrayBuffer()), png);
 assert.deepEqual(Buffer.from(await (await request(product + '/ficha', 200, { token })).arrayBuffer()), pdf);
 
-// Cria uma conta de consulta para confirmar o 403 no upload e o isolamento dos anexos.
+// Cria uma conta de consulta que vê o arquivo de outra conta, mas recebe 403 ao enviar.
 const viewer = await (await request('/auth/cadastro', 200, {
   method: 'POST', body: { email: `consulta-${randomUUID()}@exemplo.test`, senha, perfil: 'consulta' },
 })).json();
 assert.equal(viewer.perfil, 'consulta');
 await request('/produtos', 200, { token: viewer.token });
 await request(product + '/foto', 403, { method: 'POST', token: viewer.token, body: photo });
-await request(product + '/foto', 404, { token: viewer.token });
+assert.deepEqual(Buffer.from(await (await request(product + '/foto', 200, { token: viewer.token })).arrayBuffer()), png);
 await request('/auth/logout', 200, { method: 'POST', token: viewer.token });
 
 // Exatamente 1 MiB é aceito e volta igual no download; 1 byte a mais já foi recusado acima.

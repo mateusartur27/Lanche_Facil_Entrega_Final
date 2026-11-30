@@ -9,7 +9,7 @@ A API REST do Lanche Fácil fica em [`cloudflare-api`](../cloudflare-api) (Cloud
 - O cadastro e o login devolvem um token. As demais rotas exigem o cabeçalho `Authorization: Bearer <token>`.
 - O token expira em 24 horas ou quando a pessoa sai.
 - Há dois perfis: `funcionario` envia e consulta; `consulta` só consulta. A permissão é conferida pelo servidor em cada envio.
-- Cada conta vê apenas os próprios anexos.
+- Fotos e fichas são do cardápio: todas as contas veem o envio mais recente de cada produto, e um envio novo substitui o que aparece para todos. Arquivos enviados antes de 30/11/2026, quando cada conta via apenas os seus, continuam visíveis só para quem os enviou.
 - As senhas são derivadas com PBKDF2 e sal aleatório. O servidor guarda apenas o hash do token.
 
 ## Endpoints
@@ -84,7 +84,7 @@ Cabeçalhos: `Authorization: Bearer <token>` e `Content-Type: multipart/form-dat
 - `foto`: PNG ou JPG. `ficha`: PDF.
 - Até 1.048.576 bytes (1 MiB), inclusive. O nome pode ter até 160 caracteres.
 - A API confere a extensão e os primeiros bytes do conteúdo.
-- Um novo envio substitui o anterior do mesmo tipo.
+- O novo envio passa a ser o exibido, para todas as contas, no lugar do anterior do mesmo tipo.
 
 Resposta 200:
 

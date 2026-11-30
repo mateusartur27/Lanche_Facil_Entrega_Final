@@ -22,7 +22,7 @@ class Attachment {
   final int size;
 }
 
-/// Item do catálogo: o produto e os anexos da conta autenticada.
+/// Item do catálogo: o produto e os anexos atuais, visíveis a todas as contas.
 class CatalogEntry {
   /// Lê um item de `GET /produtos`.
   CatalogEntry.fromJson(Map<String, dynamic> json)
@@ -141,7 +141,7 @@ class StaffApi {
     );
   }
 
-  /// Lista os produtos da conta autenticada.
+  /// Lista os produtos do cardápio e seus anexos.
   Future<List<CatalogEntry>> catalog(String token) async {
     final data = await _call(
       () => _dio.get<List<dynamic>>('/produtos', options: _bearer(token)),
@@ -176,7 +176,7 @@ class StaffApi {
     return Attachment.fromJson(data);
   }
 
-  /// Baixa os bytes de um anexo da conta autenticada.
+  /// Baixa os bytes do anexo atual de um produto.
   Future<Uint8List> download(
     String token,
     String productId,
